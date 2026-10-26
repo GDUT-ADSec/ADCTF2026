@@ -1,0 +1,21 @@
+[project]
+name = "challenge-mcp-tester"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "GamerNoTitle", email = "GamerNoTitle@outlook.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.162.0",
+    "fastmcp==3.4.7",
+    "httpx>=0.28.1",
+    "pydantic>=2.14.1",
+]
+
+[project.scripts]
+challenge-mcp-tester = "challenge_mcp_tester:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"

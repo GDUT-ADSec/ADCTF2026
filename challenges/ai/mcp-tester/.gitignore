@@ -1,0 +1,6 @@
+__pycache__
+.venv
+*.pyc
+source/frontend/node_modules
+source/.npm-cache
+.tmp*
