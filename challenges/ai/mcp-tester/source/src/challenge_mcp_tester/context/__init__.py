@@ -12,9 +12,9 @@ STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI(
     title="MCP-Tester", 
-    # docs_url=None, 
-    # redoc_url=None, 
-    # openapi_url=None
+    docs_url=None, 
+    redoc_url=None, 
+    openapi_url=None
 )
 storage = Storage()
 
