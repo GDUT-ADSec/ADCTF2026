@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="MCP Tester —— 直连 MCP Server、按工具名发起调用并查看原始返回的协议调试台。"
+    />
+    <title>MCP Tester · MCP 协议调试台</title>
+    <link rel="icon" type="image/svg+xml" href="/static/icons/mcp-logo.svg" />
+    <link rel="stylesheet" href="/static/css/app.css" />
+    <script type="module" src="/static/js/app.js"></script>
+  </head>
+
+  <body>
+    <header class="appbar" id="appbar">
+      <div class="appbar__inner">
+        <span class="brand brand__logo">
+          <img src="/static/icons/mcp-logo.svg" alt="" width="32" height="32" />
+        </span>
+        <span class="brand__name">MCP Tester</span>
+        <span class="brand__version">v0.1.0</span>
+        <span class="status" id="server-status" data-state="idle">
+          <span class="status__dot"></span>
+          <span id="server-status-text">未配置</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="intro">
+        <h1>MCP 协议调试台</h1>
+      </section>
+
+      <div class="grid">
+        <md-elevated-card class="card">
+          <div class="card__head">
+            <span class="card__avatar" data-icon="server" data-size="20"></span>
+            <h2 class="card__title">连接服务</h2>
+          </div>
+
+          <md-filled-text-field
+            id="server-address"
+            class="mono"
+            label="Server 地址"
+            placeholder="http://127.0.0.1:8931/mcp"
+            spellcheck="false"
+            autocomplete="off"
+          ></md-filled-text-field>
+
+          <md-filled-text-field
+            id="server-auth"
+            class="mono"
+            type="password"
+            label="Bearer Token"
+            placeholder="eyJhbGciOi…"
+            spellcheck="false"
+            autocomplete="off"
+          >
+            <span
+              slot="trailing-icon"
+              class="reveal"
+              id="auth-reveal"
+              role="button"
+              tabindex="0"
+              aria-label="显示 Token"
+              data-icon="eye"
+              data-size="20"
+            ></span>
+          </md-filled-text-field>
+
+          <div class="tool-list" id="tool-list" hidden>
+            <div class="tool-list__head">
+              <div class="tool-list__title">
+                <span class="tool-list__icon" data-icon="list" data-size="16"></span>
+                <span>可用工具</span>
+              </div>
+              <span class="tool-list__count" id="tool-list-count"></span>
+            </div>
+            <div class="tool-list__items" id="tool-list-items"></div>
+            <p class="tool-list__status" id="tool-list-status"></p>
+          </div>
+
+          <div class="server-footer">
+            <div class="card__actions">
+              <md-filled-button id="server-save">
+                <span slot="icon" data-icon="plug" data-size="18"></span>
+                保存地址
+              </md-filled-button>
+            </div>
+
+            <p class="card__status" id="server-current" data-state="idle">
+              尚未设置服务地址
+            </p>
+          </div>
+        </md-elevated-card>
+
+        <md-elevated-card class="card">
+          <div class="card__head">
+            <span class="card__avatar" data-icon="play" data-size="20"></span>
+            <h2 class="card__title">调用工具</h2>
+          </div>
+
+          <md-filled-text-field
+            id="tool-name"
+            class="mono"
+            label="工具名"
+            placeholder="get_weather"
+            spellcheck="false"
+            autocomplete="off"
+          ></md-filled-text-field>
+
+          <div class="params">
+            <div class="params__bar">
+              <span class="params__label">参数格式</span>
+              <md-outlined-segmented-button-set id="kwargs-mode">
+                <md-outlined-segmented-button
+                  id="mode-json"
+                  value="json"
+                  label="JSON"
+                  selected
+                ></md-outlined-segmented-button>
+                <md-outlined-segmented-button
+                  id="mode-kv"
+                  value="kv"
+                  label="键值"
+                ></md-outlined-segmented-button>
+              </md-outlined-segmented-button-set>
+            </div>
+
+            <md-filled-text-field
+              id="tool-kwargs"
+              class="mono mono--code"
+              type="textarea"
+              rows="4"
+              label="参数"
+              placeholder='{"city": "Beijing"}'
+              spellcheck="false"
+            ></md-filled-text-field>
+
+            <div class="kv" id="kv-editor" hidden>
+              <div class="kv__rows" id="kv-rows"></div>
+              <div class="kv__foot">
+                <md-text-button id="kv-add">
+                  <span slot="icon" data-icon="plus" data-size="18"></span>
+                  添加参数
+                </md-text-button>
+                <span class="kv__hint">值按 JSON 解析</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card__actions">
+            <md-filled-button id="run">
+              <span slot="icon" data-icon="play" data-size="18"></span>
+              执行调用
+            </md-filled-button>
+            <md-text-button id="clear">清空</md-text-button>
+          </div>
+        </md-elevated-card>
+      </div>
+
+      <md-elevated-card class="card card--result">
+        <div class="card__head">
+          <span class="card__avatar" data-icon="terminal" data-size="20"></span>
+          <h2 class="card__title">响应</h2>
+
+          <div class="card__tools">
+            <span class="status" id="resp-pill" data-state="idle">
+              <span class="status__dot"></span>
+              <span id="resp-pill-text">待调用</span>
+            </span>
+            <span class="result__meta" id="resp-meta"></span>
+            <md-icon-button id="copy" aria-label="复制响应内容" disabled>
+              <span data-icon="copy" data-size="20"></span>
+            </md-icon-button>
+          </div>
+        </div>
+
+        <md-linear-progress id="progress" indeterminate hidden></md-linear-progress>
+
+        <div class="console" id="console" data-state="empty" aria-live="polite"></div>
+      </md-elevated-card>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
