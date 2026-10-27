@@ -11,7 +11,7 @@
 ```plain
 ├── challenges            # 题目
 │   └── reverse           # 方向
-│       └── mcp-tester    # 题目名称
+│       └── example       # 题目名称
 │           ├── source    # 题目源代码
 │           ├── writeup   # 题目题解
 │           └── README.md # 题目描述
