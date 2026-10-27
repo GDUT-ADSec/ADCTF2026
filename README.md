@@ -6,6 +6,21 @@
 >
 > **本次比赛题目源码对应仓库/文件夹有许可证声明的，可在许可证许可范围内进行合理使用；无许可证声明的，不可用于商业比赛，出题人保留一切权利**
 
+## 目录结构
+
+```plain
+├── challenges            # 题目
+│   └── reverse           # 方向
+│       └── mcp-tester    # 题目名称
+│           ├── source    # 题目源代码
+│           └── writeup   # 题目题解
+├── writeup               # 选手 Writeup
+│   ├── images            # 图片
+│   └── README.md         # Writeup 文档
+├── CONTRIBUTING.md       # 贡献指南
+└── README.md             # 描述文件
+```
+
 ## 题目
 
 ### AI
@@ -97,6 +112,4 @@ $ docker container port <your_container_name_here>
 
 ## Writeup
 
-我们鼓励选手将自己的 Writeup 共享到本仓库，你只需要在 writeup 文件夹内新建一个文件夹，文件夹名为你的 id（[a-zA-Z0-9\-_]），然后将你的 writeup 文件命名为 README.md，并将你用到的图片放到此文件夹下，向我们提交 PR 即可
-
-- [A&D Security Lab (Official)](/writeup/adsec)
+我们鼓励选手将自己的 Writeup 共享到本仓库，贡献流程请参见 [贡献指南](CONTRIBUTING.md)。
