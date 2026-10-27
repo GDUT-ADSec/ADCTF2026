@@ -13,7 +13,8 @@
 │   └── reverse           # 方向
 │       └── mcp-tester    # 题目名称
 │           ├── source    # 题目源代码
-│           └── writeup   # 题目题解
+│           ├── writeup   # 题目题解
+│           └── README.md # 题目描述
 ├── writeup               # 选手 Writeup
 │   ├── images            # 图片
 │   └── README.md         # Writeup 文档
