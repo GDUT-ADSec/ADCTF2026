@@ -16,8 +16,9 @@
 │           ├── writeup   # 题目题解
 │           └── README.md # 题目描述
 ├── writeup               # 选手 Writeup
-│   ├── images            # 图片
-│   └── README.md         # Writeup 文档
+│   └── foobar            # 选手名称
+│       ├── images        # 图片
+│       └── README.md     # Writeup 文档
 ├── CONTRIBUTING.md       # 贡献指南
 └── README.md             # 描述文件
 ```
