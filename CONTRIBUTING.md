@@ -115,7 +115,7 @@ Say Hello to the World!
 > 出题人: Luminoria
 ```
 
-难度的取值应当在 `Easy`/`Normal`/`Hard`/`Expert`/`Master` 之中选择。
+难度的取值应当在 `Easy` / `Normal` / `Hard` / `Expert` / `Master` 之中选择。
 
 ## 题解提交规范
 
