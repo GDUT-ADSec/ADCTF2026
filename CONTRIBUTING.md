@@ -51,3 +51,64 @@ fix(writeup/foobar): 修复 reverse/example 脚本内存偏移量错误问题
 Pull Request 标题需符合上述提交消息格式约定要求，根据预设的 GitHub Pull Requests 模板进行填写。
 
 在 Pull Request 模板中所提及的所有事项完成时方可合并，合并时请通过 Squash 方式合并，提交主题与 Pull Request 标题一致，并附加上 Pull Request ID。
+
+## 题目提交规范
+
+对于每个题目，应当在相应方向的文件夹内新建以题目名称为文件夹名的文件夹，采用小写连字符连接，例如对于 Misc 方向题目 `Hello World`，应当在 `challenges/misc` 文件夹内创建一个名为 `hello-world` 的文件夹，并按照一下要求布局
+
+> [!tip]
+>
+> 下面仅对题目相关文件做出要求，如果你有 `.gitignore` 之类的文件，请根据自己实际需求放置
+
+- `source` 题目源码文件夹
+- `writeup` 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 或 `img` 的文件夹用于存放
+- `README.md` 题目的描述
+
+一个比较好的实践例子如下
+
+```
+ADCTF2026/
+└── challenges/
+    └── misc/
+        └── hello-world/
+            ├── source/
+            │   ├── source.py
+            │   ├── Dockerfile
+            │   └── ...
+            ├── writeup/
+            │   ├── img/
+            │   │   ├── image1.png
+            │   │   └── ...
+            │   └── README.md
+            └── README.md
+```
+
+除此之外，如果你有更多的其他附加信息，请在 writeup 文档里面写入
+
+## 题目描述规范
+
+对于题目的描述，应当放置在对应题目文件夹的 `README.md` 中，按照以下格式书写
+
+```markdown
+# Challenge Name
+
+challenge description
+
+> 难度: <difficulty>
+
+> 出题人: <your_id_here>
+```
+
+对于上文提到的 `Hello World` 题目作为例子，其 README 应当写作
+
+```markdown
+# Hello World
+
+Say Hello to the World!
+
+> 难度: Easy
+
+> 出题人: Luminoria
+```
+
+难度的取值应当在 `Easy`/`Normal`/`Hard`/`Expert`/`Master` 之中选择
