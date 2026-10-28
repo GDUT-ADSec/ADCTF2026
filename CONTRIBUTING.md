@@ -63,7 +63,7 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 > **对于所有提交进入仓库的文件，请使用 ASCII 字符作为文件名，严禁使用非 ASCII 字符**
 
 - `source`: 题目源码文件夹
-- `writeup`: 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 或 `img` 的文件夹用于存放
+- `writeup`: 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 的文件夹用于存放
 - `README.md`: 题目的描述
 
 一个比较好的实践例子如下:
@@ -78,7 +78,7 @@ ADCTF2026/
             │   ├── Dockerfile
             │   └── ...
             ├── writeup/
-            │   ├── img/
+            │   ├── images/
             │   │   ├── image1.png
             │   │   └── ...
             │   └── README.md
