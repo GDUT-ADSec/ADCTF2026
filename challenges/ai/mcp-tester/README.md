@@ -6,6 +6,4 @@ Luminoria 最近在玩 Agent，想接入各种各样的 MCP 玩玩，于是写�
 > 
 > ![](https://img.bili33.top/file/1793017387641_4FC79FEE20A83B5C6C190CB5DC959747.png)
 
-> 难度: Expert
-
 > 出题人: Luminoria

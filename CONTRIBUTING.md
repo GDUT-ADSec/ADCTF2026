@@ -98,8 +98,6 @@ ADCTF2026/
 
 challenge description
 
-> 难度: <difficulty>
-
 > 出题人: <your_id_here>
 ```
 
