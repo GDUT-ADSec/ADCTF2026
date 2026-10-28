@@ -59,6 +59,8 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 > [!tip]
 >
 > 下面仅对题目相关文件做出要求，如果你有 `.gitignore` 之类的文件，请根据自己实际需求放置
+>
+> **对于所有提交进入仓库的文件，请使用 ASCII 字符作为文件名，严禁使用非 ASCII 字符**
 
 - `source` 题目源码文件夹
 - `writeup` 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 或 `img` 的文件夹用于存放
@@ -114,3 +116,21 @@ Say Hello to the World!
 ```
 
 难度的取值应当在 `Easy`/`Normal`/`Hard`/`Expert`/`Master` 之中选择
+
+## 题解提交规范
+
+非常感谢你愿意将题解公开给大家学习，对于题解的提交，我们具有以下要求
+
+对于每一位选手的题解，请在 writeup 文件夹内新建一个与自己的用户名相同的文件夹，且对于字母应当使用小写，将自己的题解内容写入此文件夹的 README.md 文件中，如果有附图需求，请在此文件夹下新建名为 `images` 或者 `img` 的文件夹用于存放
+
+例如对于选手 `@Luminoria` 的题解，我们应当按照以下操作进行编排
+
+- 在 writeup 目录中新建一个文件夹，名字为 `luminoria`
+- 在 `writeup/luminoria` 中，新建文件 `README.md`，并将题解内容写入
+- 图片放入 `writeup/luminoria/img` 文件夹内，并在 `README.md` 中使用 `./img/<path_to_file>` 进行引用
+
+完成后，请使用 Conventional Commit 进行提交，提交例子如下
+
+> docs(writeup/luminoria): 添加 Luminoria 选手的 writeup
+
+然后向我们发起合并请求，请务必正确填写 PR 模板中的信息
