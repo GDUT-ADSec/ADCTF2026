@@ -54,7 +54,7 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 
 ## 题目提交规范
 
-对于每个题目，应当在相应方向的文件夹内新建以题目名称为文件夹名的文件夹，采用小写连字符连接，例如对于 Misc 方向题目 `Hello World`，应当在 `challenges/misc` 文件夹内创建一个名为 `hello-world` 的文件夹，并按照以下要求布局
+对于每个题目，应当在相应方向的文件夹内新建以题目名称为文件夹名的文件夹，采用小写连字符连接，例如对于 Misc 方向题目 `Hello World`，应当在 `challenges/misc` 文件夹内创建一个名为 `hello-world` 的文件夹，并按照以下要求布局:
 
 > [!tip]
 >
@@ -66,7 +66,7 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 - `writeup` 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 或 `img` 的文件夹用于存放
 - `README.md` 题目的描述
 
-一个比较好的实践例子如下
+一个比较好的实践例子如下:
 
 ```
 ADCTF2026/
@@ -85,13 +85,13 @@ ADCTF2026/
             └── README.md
 ```
 
-除此之外，如果你有更多的其他附加信息，请在 writeup 文档里面写入
+除此之外，如果你有更多的其他附加信息，请在 writeup 文档里面写入。
 
-提交题目时请同步更新根目录的 README.md 文档
+提交题目时请同步更新根目录的 README.md 文档。
 
 ## 题目描述规范
 
-对于题目的描述，应当放置在对应题目文件夹的 `README.md` 中，按照以下格式书写
+对于题目的描述，应当放置在对应题目文件夹的 `README.md` 中，按照以下格式书写:
 
 ```markdown
 # Challenge Name
@@ -101,7 +101,7 @@ challenge description
 > 出题人: <your_id_here>
 ```
 
-对于上文提到的 `Hello World` 题目作为例子，其 README 应当写作
+对于上文提到的 `Hello World` 题目作为例子，其 README 应当写作:
 
 ```markdown
 # Hello World
@@ -113,22 +113,22 @@ Say Hello to the World!
 > 出题人: Luminoria
 ```
 
-难度的取值应当在 `Easy`/`Normal`/`Hard`/`Expert`/`Master` 之中选择
+难度的取值应当在 `Easy`/`Normal`/`Hard`/`Expert`/`Master` 之中选择。
 
 ## 题解提交规范
 
-非常感谢你愿意将题解公开给大家学习，对于题解的提交，我们具有以下要求
+非常感谢你愿意将题解公开给大家学习，对于题解的提交，我们具有以下要求:
 
-对于每一位选手的题解，请在 writeup 文件夹内新建一个与自己的用户名相同的文件夹，且对于字母应当使用小写，将自己的题解内容写入此文件夹的 README.md 文件中，如果有附图需求，请在此文件夹下新建名为 `images` 或者 `img` 的文件夹用于存放
+对于每一位选手的题解，请在 writeup 文件夹内新建一个与自己的用户名相同的文件夹，且对于字母应当使用小写，将自己的题解内容写入此文件夹的 README.md 文件中，如果有附图需求，请在此文件夹下新建名为 `images` 或者 `img` 的文件夹用于存放。
 
-例如对于选手 `@Luminoria` 的题解，我们应当按照以下操作进行编排
+例如对于选手 `@Luminoria` 的题解，我们应当按照以下操作进行编排:
 
 - 在 writeup 目录中新建一个文件夹，名字为 `luminoria`
 - 在 `writeup/luminoria` 中，新建文件 `README.md`，并将题解内容写入
 - 图片放入 `writeup/luminoria/img` 文件夹内，并在 `README.md` 中使用 `./img/<path_to_file>` 进行引用
 
-完成后，请使用 Conventional Commit 进行提交，提交例子如下
+完成后，请使用 Conventional Commit 进行提交，提交例子如下:
 
 > docs(writeup/luminoria): 添加 Luminoria 选手的 writeup
 
-然后向我们发起合并请求，请务必正确填写 PR 模板中的信息
+然后向我们发起合并请求，请务必正确填写 PR 模板中的信息。
