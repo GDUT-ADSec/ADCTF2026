@@ -128,9 +128,3 @@ Say Hello to the World!
 - 在 writeup 目录中新建一个文件夹，名字为 `luminoria`
 - 在 `writeup/luminoria` 中，新建文件 `README.md`，并将题解内容写入
 - 图片放入 `writeup/luminoria/images` 文件夹内，并在 `README.md` 中使用 `./images/<path_to_file>` 进行引用
-
-完成后，请使用 Conventional Commit 进行提交，提交例子如下:
-
-> docs(writeup/luminoria): 添加 Luminoria 选手的 writeup
-
-然后向我们发起合并请求，请务必正确填写 PR 模板中的信息。
