@@ -9,18 +9,22 @@
 ## 目录结构
 
 ```plain
-├── challenges            # 题目
-│   └── reverse           # 方向
-│       └── example       # 题目名称
-│           ├── source    # 题目源代码
-│           ├── writeup   # 题目题解
-│           └── README.md # 题目描述
-├── writeup               # 选手 Writeup
-│   └── foobar            # 选手名称
-│       ├── images        # 图片
-│       └── README.md     # Writeup 文档
-├── CONTRIBUTING.md       # 贡献指南
-└── README.md             # 描述文件
+├── challenges                    # 题目
+│   └── reverse                   # 方向
+│       └── example               # 题目名称
+│           ├── source            # 源代码
+│           │   └── README.md     # 构建指引
+│           ├── writeup           # 官方题解
+│           │   ├── images        # 图片
+│           │   └── README.md     # Writeup 文档
+│           ├── attachments       # 附件
+│           └── README.md         # 题目描述
+├── writeup                       # 选手 Writeup
+│   └── foobar                    # 选手名称
+│       ├── images                # 图片
+│       └── README.md             # Writeup 文档
+├── CONTRIBUTING.md               # 贡献指南
+└── README.md                     # 描述文件
 ```
 
 ## 题目
