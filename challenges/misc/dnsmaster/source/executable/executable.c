@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 unsigned int SEED = 0xDEADBEEF;
-char HINT[] = "Hint: random behaves differently on different platforms. Try Linux with glibc!\nIf your random result is 0x17871058 when your i=16, then you are correct.";
+char HINT[] = "Hint: random behaves differently on different platforms. Try Linux with gcc!\nIf your random result is 0x17871058 when your i=16, then you are correct.";
 
 unsigned char check[] = {
     0xd6, 0x5a, 0x27, 0x70, 0x50, 0x00, 0x20, 0xdb, 0x4b,

@@ -2,7 +2,7 @@
 
 产出 dnsmaster.pcap，三条腿：
 
-  1. DNS 腿  : ELF 的 xxd 按变长 label 切片，藏在 DO=1（带 RRSIG）的查询里；
+  1. DNS 腿  : ELF 先 gzip，再转小写 Base32，按变长 label 切片，藏在 DO=1（带 RRSIG）的查询里；
                同形态的脏数据用 DO=0，响应无 RRSIG
   2. hint 腿 : dnsmaster.ctf 下的八进制 ASCII 查询
   3. HTTP 腿 : 明文 HTTP 下发 output.png
@@ -15,6 +15,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import hashlib
 import random
 from pathlib import Path
@@ -36,6 +38,7 @@ HINT_ZONE = "dnsmaster.ctf"
 HINT = "M@yb3-Y0u-N33d-7o-KnoW-dN5SEc"
 
 LABEL_MIN, LABEL_MAX = 8, 48       # 数据 label 的变长范围
+B32_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567"
 DECOYS = 1500                      # 脏数据条数
 SEED = 20261028
 
@@ -45,9 +48,10 @@ CLIENT_MAC = "aa:bb:cc:00:11:22"
 GW_MAC = "aa:bb:cc:00:00:01"
 
 
-def hex_labels(data: bytes, rng: random.Random) -> list[str]:
-    """把字节流转成 xxd -p 的 hex，再按变长切片。"""
-    text = data.hex()
+def base32_labels(data: bytes, rng: random.Random) -> list[str]:
+    """gzip 后的字节流转成小写 Base32，再按变长 label 切片。"""
+    compressed = gzip.compress(data, mtime=0)
+    text = base64.b32encode(compressed).decode("ascii").rstrip("=").lower()
     out: list[str] = []
     i = 0
     while i < len(text):
@@ -64,7 +68,7 @@ def hex_labels(data: bytes, rng: random.Random) -> list[str]:
 
 def random_labels(n: int, rng: random.Random) -> list[str]:
     return [
-        "".join(rng.choice("0123456789abcdef") for _ in range(rng.randint(LABEL_MIN, LABEL_MAX)))
+        "".join(rng.choice(B32_ALPHABET) for _ in range(rng.randint(LABEL_MIN, LABEL_MAX)))
         for _ in range(n)
     ]
 
@@ -122,7 +126,7 @@ def dns_query(tl: Timeline, name: str, do: bool, rng: random.Random, dt: float) 
 
 def build_dns(tl: Timeline, rng: random.Random) -> tuple[list[str], list[str]]:
     elf = ELF.read_bytes()
-    real = hex_labels(elf, rng)
+    real = base32_labels(elf, rng)
     decoy = random_labels(DECOYS, rng)
 
     # 真数据严格串行；脏数据插在中间，可并发（这里简单按时间错开）
@@ -237,7 +241,7 @@ def main() -> None:
     wrpcap(str(args.out), tl.packets)
     size = args.out.stat().st_size
     print(f"[✓] {args.out}  {size:,} B")
-    print(f"    真查询 {len(real)} 条（{len(ELF.read_bytes()):,} 字节 ELF → hex 切片）")
+    print(f"    真查询 {len(real)} 条（{len(ELF.read_bytes()):,} 字节 ELF → gzip → Base32 切片）")
     print(f"    脏数据 {len(decoy)} 条")
     print(f"    hint   {len(HINT)} 条（{HINT_ZONE}）")
     print(f"    HTTP   {len(PNG.read_bytes()):,} B 图片")
@@ -245,7 +249,7 @@ def main() -> None:
 
 
 def verify(path: Path) -> None:
-    """回读 pcap，按 DO=1 过滤重建 hex，和 ELF 比对。"""
+    """回读 pcap，按 DO=1 过滤重建 Base32/gzip，并和 ELF 比对。"""
     from scapy.all import rdpcap
 
     pkts = rdpcap(str(path))
@@ -263,7 +267,9 @@ def verify(path: Path) -> None:
             labels.append(qname.split(".")[0])
 
     text = "".join(labels)
-    data = bytes.fromhex(text)
+    padded = text.upper() + "=" * ((8 - len(text) % 8) % 8)
+    compressed = base64.b32decode(padded)
+    data = gzip.decompress(compressed)
     want = ELF.read_bytes()
 
     print(f"真查询 {len(labels)} 条，拼出 {len(data):,} 字节")
