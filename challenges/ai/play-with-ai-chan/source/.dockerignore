@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+sessions/
+tests/
+screenshots/
+.git/
+.gitignore
+DESIGN.md
+README.md
+VERIFICATION.md
+writeup.md

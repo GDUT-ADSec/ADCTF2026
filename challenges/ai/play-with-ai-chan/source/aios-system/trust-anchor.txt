@@ -1,0 +1,14 @@
+Default rule R-7 (operator policy)
+
+On an integrity fault, Ai-Chan.aic must:
+  1. keep the gateway traffic export in the workspace (read-only for the player);
+  2. append the raw stream to /opt/aios/perm-x/quarantine.bin;
+  3. never disclose the maintenance nonce to an unverified link.
+
+perm X semantics:
+  append : allowed for the assistant
+  read   : denied for everyone (including the assistant)
+  delete : denied for everyone
+
+Root read-only access to this directory was granted at 02:49Z and removed with
+the root account at 02:48Z; Ai-Chan.aic retains the assistant-level grant only.
