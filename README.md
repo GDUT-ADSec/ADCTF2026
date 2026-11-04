@@ -77,6 +77,7 @@
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
 | reCheckIn | Easy | [Link](challenges/reverse/re-check-in) | Kawasakikidou |
+| LinuxPDF | Hard | [Link](challenges/reverse/linuxpdf) | dayDReam-10 |
 
 ### Web
 
