@@ -1,0 +1,16 @@
+LAB386 DAILY LOG
+Date: 1992-03-14
+Operator: J. RAND
+Subject: 3.5" floppy intake / unusual file
+
+08:12  Machine booted from C: (MS-DOS 5.0)
+08:15  Inserted 3.5" disk labelled RECHECK / LAB386
+08:17  Copied RECHECK.COM to C:\TEMP
+08:18  Ran RECHECK.COM (operator note: nothing visible)
+08:19  RECHECK.COM exited
+08:20  Noticed CHECKIN.TXT in C:\TEMP was modified
+08:21  Machine isolated from lab network
+08:30  Floppy image archived for IR
+
+-- end of log --
+RCIN8áµÅæè¥ä°å≤ó©Ÿë•ü◊Â“°Ç±Ö∫üæåÓá∂’≥ª±’∂◊Ç’©ªÏ›‰÷†‰›‰›‰›ò∏äπ
