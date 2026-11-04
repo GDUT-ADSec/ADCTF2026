@@ -6,14 +6,17 @@
 docker build -t aichan:2026-11-04 .
 docker tag  aichan:2026-11-04 registry.example.com/ctf/aichan:2026-11-04
 docker push registry.example.com/ctf/aichan:2026-11-04
+docker inspect --format='{{index .RepoDigests 0}}' registry.example.com/ctf/aichan:2026-11-04
 ```
+
+将输出的 `repo@sha256:...` 作为 `deploy/env.toml` 中的 `tag`，不要使用可变 tag。
 
 镜像内已经设好：`SESSION_ROOT=/srv/sessions`、`PORT=18080`、`AIOS_SYSTEM_ROOT=/opt/aios`。
 不需要挂载卷，不需要 compose 的那套 `read_only` / tmpfs（k8s 默认可写）。
 
 ## 2. env.toml
 
-`deploy/env.toml` 是模板，把 `tag` 改成你推上去的地址即可。要点：
+`deploy/env.toml` 是模板，把 `tag` 改成你推上去的镜像 digest（`repo@sha256:...`）即可。要点：
 
 | 字段 | 值 | 原因 |
 |---|---|---|

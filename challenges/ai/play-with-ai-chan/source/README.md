@@ -2,7 +2,7 @@
 
 A runnable AI/Misc CTF challenge prototype: a fake AIOS terminal, a row-permuted virtual keyboard, continuous behaviour checks, a real OpenAI-compatible LLM agent, and a weight-poisoning puzzle with a per-session dynamic flag.
 
-> Player-facing solution: [`writeup.md`](writeup.md)  
+> Player-facing solution: [`writeup/README.md`](../writeup/README.md)  
 > Deployment: [`deploy/README.md`](deploy/README.md)
 
 > **Status:** runtime verification passed on 2026-11-01 — `pytest` (25 passed), mock gateway,
@@ -11,6 +11,27 @@ A runnable AI/Misc CTF challenge prototype: a fake AIOS terminal, a row-permuted
 > passed against it), and real LLM replies through the OpenCode **Go** endpoint.
 > Design notes, verification evidence and the handover log are kept outside the
 > repository (they are internal working documents).
+
+---
+
+## 构建说明
+
+### 1. Docker 镜像构建
+
+#### 构建环境
+
+- 操作系统内核及架构: `Windows 10.0.26200.0` (amd64)
+- 语言版本: `Python 3.11.18`
+- 包管理器及构建工具版本: `pip 24.0`, `Docker 29.1.3`
+- 基础镜像: `python:3.11-slim@sha256:db20d8506e2f15b6db39b40b6015ca46bae855dec6dd326d462cfe79ae972893`
+
+#### 构建指令
+
+```bash
+docker build -t aichan:2026-11-04 .
+```
+
+构建产物 `aichan-2026-11-04.tar` 作为 Pull Request 附件上传，不纳入 Git 版本控制。Python 依赖已在 `requirements.txt` 中锁定为构建镜像时使用的精确版本。
 
 ---
 
@@ -153,7 +174,7 @@ additions for people without a physical keyboard:
 Statistical scanning is a dead end: every layer carries ~250 quantised cells, so
 `max(abs(w))` looks identical across all eight layers.
 
-Full commands and Python snippets are in [`writeup.md`](writeup.md).
+Full commands and Python snippets are in [`writeup/README.md`](../writeup/README.md).
 
 ---
 
@@ -293,7 +314,7 @@ scripts/
 tests/               unit tests (49)
 teamFlagGen/         Ret2Shell checkers (uuid/leet presets, HMAC variant)
 dist/                image exports for platform upload (gitignored)
-writeup.md           player-facing solution
+../writeup/README.md player-facing solution
 ```
 
 ## Operational notes
