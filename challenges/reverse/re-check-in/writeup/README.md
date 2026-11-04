@@ -8,7 +8,7 @@
 | 方向 | Reverse |
 | 难度 | Easy |
 | 出题人 | Kawasakikidou |
-| 附件 | `reCheckIn.asm`、`CHECKIN.TXT` |
+| 附件 | `attachments/reCheckIn.asm`、`attachments/CHECKIN.TXT` |
 
 ## 一、题目背景
 
@@ -17,6 +17,8 @@
 本题希望考察的是：读 16 位实模式汇编、识别数据结构、从已知算法还原密钥并解密。
 
 ## 二、附件初探
+
+附件位于题目根目录下的 `attachments/` 目录。
 
 ```
 CHECKIN.TXT   532 bytes
@@ -119,10 +121,12 @@ key  = (high << 8) | low
 
 ### 4.2 解密脚本
 
+以下脚本在题目根目录执行：
+
 ```python
 from pathlib import Path
 
-data = Path("CHECKIN.TXT").read_bytes()
+data = Path("attachments/CHECKIN.TXT").read_bytes()
 record = data[-61:]
 
 assert record[:4] == b"RCIN"
