@@ -86,9 +86,13 @@
 
 ### 如何使用
 
+#### 安装 Git LFS
+
+此仓库已启用 Git LFS 功能，因此需要根据指引安装 [Git LFS](https://git-lfs.com/) 以确保正常工作。
+
 #### 仓库克隆
 
-首先先克隆本仓库
+克隆本仓库
 
 ```bash
 $ git clone --recursive https://github.com/GDUT-ADSec/ADCTF2026.git

@@ -62,6 +62,8 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 
 若题目中存在不可重现构建的附件，则应当将附件放置于 `attachments` 目录下。
 
+此仓库已针对 `attachments` 目录启用 Git LFS 功能以便进行管理，因此需要根据指引安装 [Git LFS](https://git-lfs.com/) 以确保正常工作。
+
 > [!tip]
 >
 > 下面仅对题目相关文件做出要求，如果你有 `.gitignore` 之类的文件，请根据自己实际需求放置
