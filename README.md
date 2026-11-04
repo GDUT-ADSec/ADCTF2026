@@ -34,6 +34,7 @@
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
 | 让我看看你的 MCP |  Expert  | [Link](challenges/ai/mcp-tester) | Luminoria |
+| playWithAiChan | Hard | [Link](challenges/ai/play-with-ai-chan) | Kawasakikidou |
 
 
 ### Crypto
