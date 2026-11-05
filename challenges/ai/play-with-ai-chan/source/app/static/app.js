@@ -570,10 +570,27 @@
     document.querySelectorAll(".key.hot").forEach((el) => el.classList.remove("hot"));
   }
 
+  // Cursor/edit keys are not on the virtual layout but the raw PTY expects the
+  // xterm encodings for them: CSI A/B/C/D for the arrows, CSI H/F for Home/End
+  // and CSI 3~ for Delete.  Values are the exact bytes - the gateway accepts
+  // only these literal sequences (see sessions.py _is_control_key).
+  const EDIT_KEYS = {
+    ArrowUp: "\x1b[A",
+    ArrowDown: "\x1b[B",
+    ArrowRight: "\x1b[C",
+    ArrowLeft: "\x1b[D",
+    Home: "\x1b[H",
+    End: "\x1b[F",
+    Delete: "\x1b[3~",
+  };
+
   function findKeyForEvent(event) {
     if (!S.layout) return null;
     // Esc is not on the virtual layout but vi / the Python REPL need it.
     if (event.key === "Escape") return { key: "Escape", text: "\x1b", special: true };
+    if (Object.prototype.hasOwnProperty.call(EDIT_KEYS, event.key)) {
+      return { key: event.key, text: EDIT_KEYS[event.key], special: true };
+    }
     if (event.key === " " || event.key === "Spacebar") {
       return S.keyEls["Space"] ? { key: "Space", text: " ", special: true } : null;
     }

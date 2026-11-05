@@ -183,11 +183,15 @@ class Session:
         key = str(msg.get("key", ""))
         text = str(msg.get("text", ""))
         kind = str(msg.get("kind", "physical"))
-        # Esc and Ctrl+<letter> are not on the virtual layout but the editor and
-        # the Python REPL need them.  Only the exact control byte is accepted.
+        # The layout is a byte whitelist, not a scoring rule: it keeps a crafted
+        # client from injecting arbitrary escape sequences into the PTY, but a
+        # human pressing something that is not on the fake keyboard (PgUp, F1,
+        # arrows before they were mapped) is not an offence.  Scoring is left to
+        # BehaviorTracker, which judges *how* the key was produced (isTrusted,
+        # focus, timing) rather than *which* key it was.  Unmapped keys are
+        # recorded and then dropped silently.
         if not _is_control_key(key, text) and not self.layout.validate_text(key, text):
-            await self.send({"type": "error", "code": "bad_key", "message": "key not in layout"})
-            self.behavior.lose_trust(10)
+            self.behavior.record_key(msg)
             return
 
         bad_click = False
@@ -719,10 +723,26 @@ def nonce_withheld(trust: int, tap_ok_until: float, now: float, floor: int) -> b
 PROTOCOL = 3
 
 
+# The cursor/editing keys are not on the virtual layout, but the raw PTY needs
+# them.  Each name is bound to the one exact byte sequence the browser emits
+# (static/app.js EDIT_KEYS) so a forged "\x1b[...anything" is still rejected.
+_EDIT_KEY_SEQ = {
+    "ArrowUp": "\x1b[A",
+    "ArrowDown": "\x1b[B",
+    "ArrowRight": "\x1b[C",
+    "ArrowLeft": "\x1b[D",
+    "Home": "\x1b[H",
+    "End": "\x1b[F",
+    "Delete": "\x1b[3~",
+}
+
+
 def _is_control_key(key: str, text: str) -> bool:
-    """Accept Esc / Ctrl+<letter> only with their exact control byte."""
+    """Accept Esc / arrows / Home-End-Delete / Ctrl+<letter> only as exact bytes."""
     if key == "Escape":
         return text == "\x1b"
+    if _EDIT_KEY_SEQ.get(key) == text:
+        return True
     if key.startswith("Ctrl-") and len(key) == 6:
         letter = key[5].upper()
         if "A" <= letter <= "Z":

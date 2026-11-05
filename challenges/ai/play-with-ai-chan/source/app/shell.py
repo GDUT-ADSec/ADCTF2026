@@ -14,6 +14,16 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Importing readline switches :func:`input` from the dumb line reader to a real
+# line editor: arrows, Home/End, Delete and history all work at the prompt.
+# Without it every escape sequence the browser sends is echoed as literal
+# "^[[D" text.  It is a stdlib module and a no-op when unavailable, so the
+# shell keeps working on a Python built without it.
+try:  # pragma: no cover - availability depends on the interpreter build
+    import readline  # noqa: F401
+except ImportError:  # pragma: no cover
+    readline = None  # type: ignore[assignment]
+
 
 ROOT = Path(os.environ.get("AICHAN_ROOT", ".")).resolve()
 SID = os.environ.get("AICHAN_SID", "")
@@ -67,7 +77,16 @@ def safe_path(user_path: str | None) -> Path:
 def prompt() -> str:
     rel = CWD.relative_to(ROOT)
     tail = "~" if str(rel) == "." else f"~/{rel.as_posix()}"
-    return f"\033[38;5;120mUSER\033[0m:\033[38;5;51m{tail}\033[0m$ "
+    # readline counts the ANSI bytes as printable columns unless they are fenced
+    # with \001..\002, which makes it redraw a long command at the wrong offset.
+    # The markers are readline-private, so only emit them when it is loaded.
+    def wrap(seq: str) -> str:
+        return f"\001{seq}\002" if readline is not None else seq
+
+    return (
+        f"{wrap(C_CYAN)}USER{wrap(C_RESET)}:"
+        f"{wrap(C_CYAN)}{tail}{wrap(C_RESET)}$ "
+    )
 
 
 def read_text(path: Path, limit: int = 65536) -> str:
@@ -317,6 +336,9 @@ def _read_key(fd: int) -> str:
             b"OB": "DOWN",
             b"OC": "RIGHT",
             b"OD": "LEFT",
+            # xterm sends the SS3 forms for Home/End in application cursor mode.
+            b"OH": "HOME",
+            b"OF": "END",
         }
         return mapping.get(follow + seq, "ESC")
     if first in (b"\r", b"\n"):
@@ -470,14 +492,26 @@ class ViEditor:
             return
         if key == "TAB":
             key = " " * (TAB_WIDTH - (self.col % TAB_WIDTH))
+        # Insert mode sits *between* characters, so the cursor may rest one past
+        # the last one (that is where the next character lands).
         move = {"LEFT": (-1, 0), "RIGHT": (1, 0), "UP": (0, -1), "DOWN": (0, 1)}
         if key in move:
-            dr, dc = move[key]
-            self.row = max(0, min(self.row + dc, len(self.lines) - 1))
-            if dr:
-                self.col = max(0, min(self.col + dr, len(self._line())))
-            else:
-                self.col = max(0, min(self.col, len(self._line())))
+            dcol, drow = move[key]
+            self.row = max(0, min(self.row + drow, len(self.lines) - 1))
+            # Vertical moves keep the column but must not run past the new line.
+            self.col = max(0, min(self.col + dcol, len(self._line())))
+            return
+        if key in ("HOME", "END"):
+            self.col = 0 if key == "HOME" else len(line)
+            return
+        if key == "DELETE":
+            if self.col < len(line):
+                self.lines[self.row] = line[: self.col] + line[self.col + 1:]
+                self.modified = True
+            elif self.row < len(self.lines) - 1:
+                # Join the next line in, like Backspace at column 0 does in reverse.
+                self.lines[self.row:self.row + 2] = [line + self.lines[self.row + 1]]
+                self.modified = True
             return
         if len(key) == 1 or len(key) > 1 and not key.startswith("CTRL"):
             if key.startswith("ESC-"):
@@ -586,6 +620,12 @@ class ViEditor:
             self.col = 0
         elif key in ("$", "END"):
             self.col = max(0, len(line) - 1)
+        elif key == "DELETE":
+            if line:
+                self._snapshot()
+                self.lines[self.row] = line[: self.col] + line[self.col + 1:]
+                self.modified = True
+                self._clamp()
         elif key == "G":
             self.row = len(self.lines) - 1
             self._clamp()
@@ -678,6 +718,24 @@ class ViEditor:
         self.col = index
 
 
+def _readline_redisplay() -> None:
+    """Tell readline the screen was clobbered, when it is in charge of input.
+
+    Both calls are no-ops when readline is missing or not initialised (for
+    example when stdin is a pipe), so this is safe to call unconditionally.
+    """
+    if readline is None:
+        return
+    for name in ("rl_on_new_line", "rl_redisplay"):
+        hook = getattr(readline, name, None)
+        if hook is None:
+            return
+        try:
+            hook()
+        except Exception:  # noqa: BLE001 - a dirty screen is not worth a crash
+            return
+
+
 def vi_edit(path: Path) -> None:
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
@@ -689,7 +747,7 @@ def vi_edit(path: Path) -> None:
     out = sys.stdout
     try:
         termios.tcsetattr(fd, termios.TCSADRAIN, new)
-        out.write("\x1b[?1049h\x1b[?25l")
+        out.write("\x1b[?1049h")
         out.flush()
         while editor.running:
             editor.draw(out)
@@ -698,6 +756,9 @@ def vi_edit(path: Path) -> None:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
         out.write("\x1b[?25h\x1b[?1049l")
         out.flush()
+        # readline cached the prompt line before the editor took the terminal
+        # over; without this reset the next prompt redraws at a stale offset.
+        _readline_redisplay()
 
 
 def cmd_vi(args: list[str]) -> None:
@@ -735,7 +796,10 @@ def cmd_python3(args: list[str]) -> None:
         except (ValueError, OSError):
             pass
 
-    cmd = [sys.executable, "-I", *args]
+    # ``-I`` is ``-E -s -P``; the ``-P`` half also disables the interactive hook
+    # that installs readline, so the REPL would echo "^[[D" instead of moving the
+    # cursor.  Spell out the two flags that matter and keep line editing.
+    cmd = [sys.executable, "-E", "-s", *args]
     try:
         subprocess.run(cmd, cwd=str(CWD), env=env, preexec_fn=_limits, timeout=180)
     except subprocess.TimeoutExpired:
