@@ -44,7 +44,7 @@ fix(writeup/foobar): 修复 reverse/example 脚本内存偏移量错误问题
 
 请贡献者根据 [README](README.md) 中 *目录结构* 规范组织目录结构。
 
-出题者在题目可进行验证时或参赛者完成 Writeup 编写时，请在本仓库提出相应的 Pull Request。
+出题者在题目可进行验证时或参赛者完成 Writeup 编写时，请在本仓库提出相应的 Pull Request。发起 Pull Request 之前，请将自己出的题目的相关信息填入出题群内群公告的飞书文档。
 
 出题者应指派至少一名验题人来完成验题操作，并在模板相应地方通过 `@` 提及相应验题人，同时也应当在 Pull Request 的 Assignees 项中指定相应验题人。
 
