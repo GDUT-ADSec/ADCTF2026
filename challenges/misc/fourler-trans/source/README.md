@@ -19,7 +19,6 @@
 | `verify.py` | 端到端检查 + 泄题检查 |
 | `dsp.py` | 滤波、Morse、解调公共函数 |
 | `requirements.txt` | Python 依赖版本锁定 |
-| `vendor/soundfile_pkg` | Windows x64 的 `soundfile`/`libsndfile` 依赖（含第三方许可证） |
 | `dist/capture.wav` | 构建产物（40 s / 48 kHz / 16-bit，约 3.84 MB） |
 | `build/` | 目标 OGG/WAV、频谱图、manifest、报告（不发布） |
 
@@ -29,7 +28,7 @@
 pip install -r requirements.txt
 ```
 
-需要 `numpy`、`scipy`、`soundfile`、`matplotlib`。仓库内 `vendor/soundfile_pkg` 自带 Windows x64 的 `soundfile`/`libsndfile`，脚本会优先使用它；Linux/macOS 请安装依赖，或先把源文件转成 WAV 再用 `--source source.wav`。
+需要 `numpy`、`scipy`、`soundfile`、`matplotlib`。请通过 `pip install -r requirements.txt` 安装依赖；如果目标平台无法安装 `soundfile`，可以先把源文件转成 WAV 再用 `--source source.wav`。
 
 `Dongfanghong-1.ogg` 为公有领域历史音频素材。
 

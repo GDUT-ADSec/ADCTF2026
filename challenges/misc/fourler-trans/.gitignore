@@ -3,3 +3,4 @@ __pycache__/
 .tmp-audio/
 build/
 dist/
+source/vendor/

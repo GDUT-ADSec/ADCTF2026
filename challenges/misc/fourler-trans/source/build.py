@@ -20,10 +20,6 @@ from pathlib import Path
 
 import numpy as np
 
-_VENDOR = Path(__file__).resolve().parent / "vendor" / "soundfile_pkg"
-if _VENDOR.exists():
-    sys.path.insert(0, str(_VENDOR))
-
 try:
     import soundfile as sf
 except ImportError as exc:  # pragma: no cover
