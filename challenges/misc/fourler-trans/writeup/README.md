@@ -1,4 +1,4 @@
-# f0ur1erTr@n5  Writeup
+# f0ur1erTr@n5 Writeup
 
 ## 0x00 题目描述
 
@@ -7,6 +7,7 @@
 > RKK 实验室有一段上个世纪七十年代卫星下行录音的数字化拷贝。这段 40 秒的捕获经过下变频，带有环境噪声和频偏。
 > 邪恶rk：如果你能复原这段音频，那么加入 RKK 实验室......也不是不行？哼，才不是看中你了呢！
 > 哦对了，接收机的日志缺了一页，现在只能靠这段录音本身了。
+> flag由两段短语组成，字母应全部大写，提交时请手动在两者之间添加 `-` 并补上 `flag{}`
 
 
 
@@ -83,13 +84,22 @@ a = resample_poly(a, 147, 320)
 # 5. 去直流、归一化
 a = a - np.mean(a)
 a = a / np.max(np.abs(a))
+
+# 6. 写出 WAV，便于在 Audacity 中查看
+sf.write("recovered.wav", a, 22050, subtype="PCM_16")
 ```
 
-此时 `a` 就是恢复出来的 40 秒音频
+此时 `a` 就是恢复出来的 40 秒音频，`recovered.wav` 可以直接拖入 Audacity；切换到频谱视图即可看到 4.6 kHz 的 Morse 信号
+
+`a` 是 22050 Hz、单声道、浮点归一化后的音频波形数组（`numpy.ndarray`），长度约 40 秒（含尾部静音）
 
 
 
-**Audacity** 也可以辅助解调，在Nyquist Prompt输入：
+**Audacity** 也可以辅助解调。打开 Audacity，找到这个地方：
+
+![image-20261108223950425](./images/audacity.png)
+
+在**Nyquist Prompt**输入：
 
 ````bash
 (lp (s-abs (hp (lp *track* 17000) 7000)) 6000)
