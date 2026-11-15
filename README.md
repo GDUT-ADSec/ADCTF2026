@@ -30,6 +30,7 @@
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
 | 让我看看你的 MCP |  Expert  | [Link](challenges/ai/mcp-tester) | Luminoria |
+| Artificial Idiot | Normal | [Link](challenges/ai/artificial-idiot) | Luminoria |
 
 
 ### Crypto
