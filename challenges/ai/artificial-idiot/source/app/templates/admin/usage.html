@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t("usage.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("usage.title") }} <small class="muted">{{ total }}</small></h1>
+  <div class="cards">
+    <div class="card">
+      <div class="k">{{ t("usage.card.cost") }}</div>
+      <div class="v">{{ totals.cost|usd }}</div>
+      <div class="s">{{ t("usage.card.costSub") }}</div>
+    </div>
+    <div class="card">
+      <div class="k">{{ t("usage.card.input") }}</div>
+      <div class="v">{{ totals.inp }}</div>
+      <div class="s">{{ t("usage.card.inputSub", cacheRead=totals.cr, cacheWrite=totals.cw) }}</div>
+    </div>
+    <div class="card">
+      <div class="k">{{ t("usage.card.output") }}</div>
+      <div class="v">{{ totals.out }}</div>
+      <div class="s">{{ t("usage.card.outputSub") }}</div>
+    </div>
+  </div>
+  <form class="filters" method="get">
+    <input class="input" name="user_id" value="{{ user_id }}" placeholder="{{ t('col.userId') }}" />
+    <input class="input" name="case_id" value="{{ case_id }}" placeholder="{{ t('col.caseId') }}" />
+    <button class="btn btn-tonal btn-sm" type="submit">{{ t("common.filter") }}</button>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('usage') }}">{{ t("common.reset") }}</a>
+  </form>
+  {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.time") }}</th><th>{{ t("col.user") }}</th><th>{{ t("col.case") }}</th><th>{{ t("col.model") }}</th>
+        <th>{{ t("col.priceKey") }}</th><th>{{ t("col.input") }}</th><th>{{ t("col.cacheRead") }}</th>
+        <th>{{ t("col.cacheWrite") }}</th><th>{{ t("col.output") }}</th><th>{{ t("col.cost") }}</th><th>{{ t("col.priced") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td>{% if r.user_id %}<a href="{{ url_for('user_detail', uid=r.user_id) }}">{{ r.user_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td>{% if r.case_id %}<a href="{{ url_for('case_detail', case_id=r.case_id) }}">{{ r.case_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td>{{ r.model }}</td>
+            <td>{{ r.price_key }}</td>
+            <td>{{ r.input_tokens }}</td>
+            <td>{{ r.cache_read_tokens }}</td>
+            <td>{{ r.cache_write_tokens }}</td>
+            <td>{{ r.output_tokens }}</td>
+            <td>{{ r.cost_nano_usd|usd }}</td>
+            <td>{{ t("common.yes") if r.priced else t("common.no") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("usage.empty") }}</p>{% endif %}
+  {% include "pagination.html" %}
+{% endblock %}
