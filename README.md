@@ -76,7 +76,8 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-|  |      | [Link](#) |     |
+| dev1ceProblem #1 | Normal | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
+| dev1ceProblem #2 | Master | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
 
 ### Web
 
