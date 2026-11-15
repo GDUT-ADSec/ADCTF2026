@@ -1,0 +1,15 @@
+# 依赖和缓存
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+
+# 开发产物
+/.vscode
+/tmp
+
+# 用户上传的相册图片（运行时数据，不入库）
+backend/gallery
+
+# mac 
+.DS_Store

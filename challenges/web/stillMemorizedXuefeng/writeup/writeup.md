@@ -1,0 +1,150 @@
+# 雪峰老师，我还记得你 - Writeup
+
+一个 HTTP 集邮册。选手需要让服务端返回对应的 HTTP Response Status Code, 即可获得 flag 碎片。
+
+集齐 18 个 flag 碎片就可以拼成完整 flag 啦 ^ ^
+
+## 设计思路
+
+主要解决的问题在于：服务端如何记录哪些状态码已经被触发。
+
+由于靶机由平台下发，且限制每名选手只能开启一个靶机，遂直接将状态码的激活信息放在容器内存中，不做持久化处理；选手重启靶机后进度清空。
+
+让 Nginx 先一步处理选手发送的 HTTP Request. 至于为什么要加一层 Nginx, 看下面 505 的实现便知。
+
+```mermaid
+flowchart LR
+  Client -->|Request| nginx[Server0]
+  nginx -->|Response| Client
+  
+  nginx <-->|Request/Response| werkzeug(Server1)
+  
+
+  subgraph backend
+    werkzeug <-->|WSGI| flask(Application Framework)
+  end
+```
+
+- User: **选手**的浏览器 / curl / BurpSuite
+- Server0: **Nginx**
+- Server1: **werkzeug**
+- Application Framework: **Flask**
+
+其中，WSGI (Web Server Gateway Interface) 是 Python 语言层面的一种函数调用约定，负责相同进程内的通信，传输 Python 对象。
+
+Flask 作为 Web 应用开发框架，其存在目的就是把底层通用的 HTTP 请求处理、路由、模板渲染等功能封装起来，方便开发者使用。通常，服务端接收 HTTP 报文时只需要 body 和一些常见的 header，并没有给协议层留太多操作空间 —— 查看 HTTP 报文中的 HTTP 版本就是其中一项。
+
+[WSGI 规定的 `envirn` 变量](https://peps.python.org/pep-3333/#environ-variables) 中有 `SERVER_PROTOCOL` 这个字段（名字叫“服务器协议”，但是他的语义是“客户端发请求时用的协议版本”，难绷）
+
+问一下 AI, 他说 `SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值...?
+
+![那我还能说啥啊](./imgs/design_1.png)
+
+总之，想要记录 Client 发来的报文的 HTTP 版本，就必须脱离 WSGI，找一个**在 HTTP 解析阶段就能产出响应**的组件，把报文第一行的 `GET / HTTP/1.1` 版本号单独抽出来。
+
+### 505 - HTTP Version not supported
+
+我就是**为了这碟醋（505）才包的这盘饺子（nginx）~**
+
+### 技术选型
+
+前端：React + Vite + BootStrap 构建出 `dist`
+后端：Python Flask
+服务器：nginx
+
+## 你可能会用到的工具
+
+- BurpSuite. 一款专业渗透测试综合工具箱。
+- `curl`
+- 浏览器的 Dev Tools
+
+## 复现方法
+
+### 简单的
+
+- 200 OK：点击即送，GET 任意路由即可。
+
+- 201 Created：POST `/api/gallery`, MIME 类型需为图片。
+
+- 301 Moved Permanently：GET `/api/album`.
+
+- 307 Temporary Redirect：GET `/api/trash`.
+
+---
+
+- 401 Unauthorized: 不带 `Authorization` header, GET `/static/00_雪峰.jpg`; 或者直接在网页上点击 19 号图片，客户端会发一次同样的请求。
+
+什么，你问我正确的 `Authorization` 头上哪里找？去看源码就知道了（不过这个 auth 头对解题没用，嘻嘻）
+
+---
+
+- 404 Not Found：访问任意不存在的资源即可。
+
+- 405 Method Not Allowed：比如 PUT `/api/gallery`.
+
+### 小众一点的
+
+- 403 Forbidden：带错误的 `Authorization` header, GET `/static/00_雪峰.jpg`
+
+- 409 Conflict: 图片上传数量达到上限（10 张）后，再尝试上传图片
+
+- 411 Length Required: POST 请求中没有带 `Content-Length` header.
+
+- 412 Precondition Failed: 删除图片时不带 `If-Match` header
+
+- 414 Request-URI Too Large: 向一个超长 URI 发送请求（本题的服务端规定，若超过 8192 bytes 长度，则由 Flask 返回 414; 超过 64 KB 的，由 Nginx 返回 414.）
+
+- 415 Unsupported Media Type: POST 请求体带上非图片文件（比如 `text/plain`）
+
+### 复杂一点的
+
+- 418 I'm a Teapot: GET `/api/teapot`. [参考](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status/418)
+
+---
+
+- 503 Service Unavailables
+
+通过快速发送请求让服务器“暂时宕机”。可以写一个 Python 脚本，比如：
+
+```python
+...
+```
+
+---
+
+- 101 Switching Protocol
+
+向 `/ws` 路由发送 GET 请求，带上 `Sec-WebSocket-Key` 头：
+
+```http
+GET /ws HTTP/1.1
+Host: localhost:8000
+Connection: Upgrade
+Upgrade: websocket
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+```
+
+当然，也可以直接在浏览器 Dev Tools 的 Console 中新建一个 WebSocket 对象来建立连接。
+
+```js
+new WebSocket(`ws://${location.host}/ws`)
+
+await fetch('/api/progress').then(r => r.json()).then(d => d.fragments['1'])
+```
+
+![imgs/101.png](imgs/101.png)
+
+---
+
+- 505 HTTP Version Not Support
+
+填一个不存在的 HTTP 版本，比如：
+
+```http
+GET / HTTP/9.9
+```
+
+## 参考资料
+
+[HTTP 状态码 - 菜鸟教程](https://www.runoob.com/http/http-status-codes.html)
