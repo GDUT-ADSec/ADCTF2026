@@ -178,7 +178,7 @@ new WebSocket(`ws://${location.host}/ws`)
 await fetch('/api/progress').then(r => r.json()).then(d => d.fragments['1'])
 ```
 
-![imgs/101.png](imgs/101.png)
+![在浏览器控制台新建 WebSocket 连接](imgs/101.png)
 
 ---
 
