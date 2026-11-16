@@ -6,15 +6,15 @@
 
 根据字符串 outputing flag,just a moment...反追关键函数，稍微逆一下
 
-![broken](./images/image.png)
+![](./images/image.png)
 
 可以发现关键加密函数就位于 encry ，它内部还递归了自己
 
-![broken](./images/image1.png)
+![](./images/image1.png)
 
 继续追 encry2 发现内部有许多的混淆与加密，不过并没有看到导致卡住的原因
 
-![broken](./images/image2.png)
+![](./images/image2.png)
 
 继续跟踪不是良策
 
@@ -24,19 +24,19 @@
 
 但是我们发现，一旦在 encry 后打断点 ida 直接和你爆了
 
-![broken](./images/image3.png)
+![](./images/image3.png)
 
 那么就来到了这道题的第一个难点，ida 为什么会爆呢，回看这个 encry 函数的参数
 
 接受一个数字，一个状态量，结合递归函数，猜测是递归的层数太深了，做一个小测试，如图下断点
 
-![broken](./images/image4.png)
+![](./images/image4.png)
 
-![broken](./images/image5.png)
+![](./images/image5.png)
 
 修改内存 n ，发现立刻输出，再度 F9 采取不修改值做对照， ida 依旧起飞
 
-![broken](./images/image6.png)
+![](./images/image6.png)
 
 这就证明了是递归算法的设计缺陷问题，递归层数太高，却没有优化，导致输出太慢（出题人：其实等4-5天就可以了，笑）
 
