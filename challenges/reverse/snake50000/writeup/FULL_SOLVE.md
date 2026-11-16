@@ -4,6 +4,7 @@
 > 拼接全部代码块 = 完整解题脚本（等价于仓内 `tools/solve.py` + `tools/compute_flag.py`）。
 > 所有输出均为对最终版附件（SHA256 `acb7d2eb…94e1`）的**实测结果**。
 
+这是一道godot逆向题，显然通过拿到50000分来取得flag非常困难，所以我们要对这个exe进行分析，看看能不能找到它的源码，从而算出flag
 **环境**（Windows / Linux / macOS 通用）：
 
 ```bash
@@ -24,11 +25,8 @@ strings -a snake50000.exe | grep -i godot
 Godot Engine v4.5.1.stable.custom_build
 ```
 
-两条情报：
-- `4.5.1.stable` → 引擎版本确定，Godot 开源，**源码可对照**（github.com/godotengine/godot, tag 4.5.1-stable）
-- `custom_build` → 官方发布此处为 `official`；自编译模板 = 为加密 PCK 而生 → **key 必然编译进了 exe**
-
-（IDA 中等价操作：`Shift+F12` 打开字符串窗口搜索。）
+通过输出我们可以知道Godot的引擎版本以及从`custom_build`中可以得知这是自编译模板，是用来加密pck的，所以方向就很明朗了，我们要从exe文件中找出key，在对其进行反编译就能拿到源码了，接下来的流程进一步确定了这个猜想。
+（当然也可以在IDA中 Shift+F12` 打开字符串窗口搜索获得这个信息。）
 
 ---
 
@@ -66,7 +64,7 @@ magic=b'GDPC' version=3 engine=4.5.1
 flags=3 = 0b00000011  -> bit0(目录加密)=1, bit1=1
 ```
 
-结论：目录级加密（连文件列表都是密文）——没有 key 密码学上寸步难行（GDRE 不填 key 或 key 不对时同样打不开）。
+这证明了我们的猜想是正确的：目录被整体加密，没有 key 密码学上寸步难行（GDRE 不填 key 或 key 不对时同样打不开），我们要想办法拿到真 key 才能继续做下去。
 
 ---
 
@@ -88,8 +86,9 @@ dump 出 32 字节（**这是"存储 key"，直接拿去解密会 MD5 失败！*
 ```
 d9 b0 73 8f ba 4a 2c f4 e3 ca c4 02 98 5f 04 03 a8 49 91 49 4c 78 9b 42 4c 2e 76 ea 9a ea 69 66
 ```
-
+这是ida里看到的key，但这其实并不是我们真正要的哪个key，现在看到的key是由加密函数把原本的key加密生成的，因此我们要找到那条加密函数，把key还原回去
 4. 拷贝循环后面紧跟把 key 传给 `open_and_parse(MODE_READ)` 的调用，跟进（`sub_14283B0B0`）→ `F5` → 函数开头就是**变换循环**（实测 IDA 输出节选）：
+通过函数头sub_142817BD0(&v89, *(_QWORD *)(a1 + 320), 256);不难看出这是一个很明显的AES-256，因此在长而复杂的代码中，我们只需要锁定
 
 ```c
 for ( i = 0; i != 32; ++i ) {
@@ -100,7 +99,7 @@ for ( i = 0; i != 32; ++i ) {
 ```
 
 即 `real_key[i] = ((stored[(i+31)%32] ^ 0xA5) + i) & 0xFF`。
-此外通过函数头sub_142817BD0(&v89, *(_QWORD *)(a1 + 320), 256);不难看出这是一个很明显的AES-256
+
 
 ### 3b. 自动路线（预言机暴力扫描，无需反汇编）（来自agent的暴力解法）
 
@@ -171,6 +170,9 @@ key = found
 ---
 
 ## 第 4 步：解密目录，解出全部文件
+
+> **实战捷径**：第 3 步拿到真 key 后，可直接用 GDRE Tools（Recover + 填 key）一键恢复全部文件并反编译 `.gdc`，
+> 跳过本步直接去第 5/6 步。本步是「不依赖 GUI 的原理版」，与第 3b 步预言机共用同一套 FAE 解密代码。
 
 加密 blob 格式（FileAccessEncrypted，无 magic 变体）：
 `md5(16) + plain_len(u64) + iv(16) + AES-256-CFB128 密文`
