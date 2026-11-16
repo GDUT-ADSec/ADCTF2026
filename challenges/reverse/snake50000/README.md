@@ -4,14 +4,7 @@
 
 > 吃满 50000 分（5000 颗食物），flag 就是你的了。
 
-- 附件：`attachments/snake50000.exe`（Windows，84,245,144 B，SHA256 `acb7d2ebaf2b34b46ce9f12ca012d5c42e95a992ac3d53d8dbf3600b2dad94e1`）
-- 纯本地单机游戏，无联网组件、无服务端
-
-游戏说明：
-
-- 初始 6.7 格/秒，吃 50 颗后逐步加速到满速 25 格/秒
-- 引擎为 Godot 4.5.1，题目附件为自编模板 + PCK v3 全加密导出
-- 游戏内置反作弊（分数-次数-时间戳三重校验）
+- 附件：`attachments/snake50000.exe`（SHA256 `acb7d2ebaf2b34b46ce9f12ca012d5c42e95a992ac3d53d8dbf3600b2dad94e1`）
 
 > 难度: Hard
 
