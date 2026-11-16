@@ -1,7 +1,7 @@
 # SNAKE-50000 完整解题实录（全代码版）
 
 > 本文自包含：从拿到 exe 到算出 flag 的每一步，代码可直接按顺序复制执行。
-> 拼接全部代码块 = 完整解题脚本（等价于仓内 `tools/solve.py` + `tools/compute_flag.py`）。
+> 各步代码可直接执行得到 key 与 flag；完整自动解题脚本（含全文件解包）见仓内 `tools/solve.py`。
 > 所有输出均为对最终版附件（SHA256 `acb7d2eb…94e1`）的**实测结果**。
 
 这是一道godot逆向题，显然通过拿到50000分来取得flag非常困难，所以我们要对这个exe进行分析，看看能不能找到它的源码，从而算出flag
@@ -25,7 +25,7 @@ strings -a snake50000.exe | grep -i godot
 Godot Engine v4.5.1.stable.custom_build
 ```
 
-通过输出我们可以知道Godot的引擎版本以及从`custom_build`中可以得知这是自编译模板，是用来加密pck的，所以方向就很明朗了，我们要从exe文件中找出key，在对其进行反编译就能拿到源码了，接下来的流程进一步确定了这个猜想。
+通过输出我们可以知道Godot的引擎版本以及从`custom_build`中可以得知这是自编译模板，是用来加密pck的，所以方向就很明朗了，我们要从exe文件中找出key，再对其进行反编译就能拿到源码了，接下来的流程进一步确定了这个猜想。
 （当然也可以在IDA中 Shift+F12` 打开字符串窗口搜索获得这个信息。）
 
 ---
@@ -64,7 +64,7 @@ magic=b'GDPC' version=3 engine=4.5.1
 flags=3 = 0b00000011  -> bit0(目录加密)=1, bit1=1
 ```
 
-这证明了我们的猜想是正确的：目录被整体加密，没有 key 密码学上寸步难行（GDRE 不填 key 或 key 不对时同样打不开），我们要想办法拿到真 key 才能继续做下去。
+这证明了我们的猜想是正确的，因此GDRE Tools 直接反编译是行不通的，我们要想办法拿到key才能继续做下去。
 
 ---
 
@@ -72,8 +72,7 @@ flags=3 = 0b00000011  -> bit0(目录加密)=1, bit1=1
 
 ### 3a. 静态路线（IDA / Ghidra）
 
-1. 
-由于没什么思路，所以我们想一下，在做解密这件事的代码，必须处理“解密失败”的情况，失败时它会报错，而报错文案是写死在二进制里的字符串，因此我们直接`Shift+F12` 搜字符串 `Can't open encrypted pack directory.`（本附件位于 `.rdata:0x1446C93B0`）
+1. 由于没什么思路，所以我们想一下，在做解密这件事的代码，必须处理“解密失败”的情况，失败时它会报错，而报错文案是写死在二进制里的字符串，因此我们直接`Shift+F12` 搜字符串 `Can't open encrypted pack directory.`（本附件位于 `.rdata:0x1446C93B0`）
 2. 双击 → 在引用处按 `X`，看看是谁用了这个字符串，那个就是我们要找的函数（Ghidra: 右键 References）→ 跳进 `try_open_pack()` 
 3. `F5` 看伪代码 → 找到 32 次逐字节拷贝循环，源数组 `byte_1441F3220`（`.data:0x1441F3220`）
 
@@ -86,9 +85,9 @@ dump 出 32 字节（**这是"存储 key"，直接拿去解密会 MD5 失败！*
 ```
 d9 b0 73 8f ba 4a 2c f4 e3 ca c4 02 98 5f 04 03 a8 49 91 49 4c 78 9b 42 4c 2e 76 ea 9a ea 69 66
 ```
-这是ida里看到的key，但这其实并不是我们真正要的哪个key，现在看到的key是由加密函数把原本的key加密生成的，因此我们要找到那条加密函数，把key还原回去
+这是ida里看到的key，但这其实并不是我们真正要的那个key，现在看到的key是由加密函数把原本的key加密生成的，因此我们要找到那条加密函数，把key还原回去
 4. 拷贝循环后面紧跟把 key 传给 `open_and_parse(MODE_READ)` 的调用，跟进（`sub_14283B0B0`）→ `F5` → 函数开头就是**变换循环**（实测 IDA 输出节选）：
-通过函数头sub_142817BD0(&v89, *(_QWORD *)(a1 + 320), 256);不难看出这是一个很明显的AES-256，因此在长而复杂的代码中，我们只需要锁定
+函数内对 `sub_142817BD0(&v89, *(_QWORD *)(a1 + 320), 256);` 的调用（即 `set_encode_key(key, 256)`，参数 256 自报密钥位数）一眼可认出是 AES-256。因此在长而复杂的代码中，“32 次迭代 + 逐字节操作”的循环极其显眼——32 = AES-256 key 长度，天然可疑。因此我们在 F5 之后根本不用逐行读，直接扫一眼找 i != 32 的循环就行，这是一个很实用的技巧，帮助我们快速定位关键代码，代码如下：
 
 ```c
 for ( i = 0; i != 32; ++i ) {
@@ -165,121 +164,73 @@ key = found
 [+] 命中 @ .data+0xb220 (T形态): c37d17d92e24f590594f796cb34a08b0b61efe4700fef355ff02a5ee6b5c6deb  (91202 次尝试, 0.6s)
 ```
 
-> 两条路线殊途同归：静态 dump 的 `d9b0738f…6966` 过一遍 `T()` 正是扫描器命中的 `c37d17d9…cdeb`。
+这两条路线殊途同归：静态 dump 的 `d9b0738f…6966` 过一遍 `T()` 正是扫描器命中的 `c37d17d9…cdeb`，这就是我们要的那个真正的key。
 
 ---
 
-## 第 4 步：解密目录，解出全部文件
+## 第 4 步：GDRE 一键恢复 + 反编译
 
-> **实战捷径**：第 3 步拿到真 key 后，可直接用 GDRE Tools（Recover + 填 key）一键恢复全部文件并反编译 `.gdc`，
-> 跳过本步直接去第 5/6 步。本步是「不依赖 GUI 的原理版」，与第 3b 步预言机共用同一套 FAE 解密代码。
+打开 GDRE Tools → **Recover** → 选择 `snake50000.exe` → 密钥栏填入上一步算出的真 key → 开始恢复（输出目录自选，脚本反编译默认开启）。
 
-加密 blob 格式（FileAccessEncrypted，无 magic 变体）：
-`md5(16) + plain_len(u64) + iv(16) + AES-256-CFB128 密文`
-
-```python
-import os
-
-def fae_decrypt(blob: bytes, key: bytes) -> bytes:
-    """md5(16) + len(u64) + iv(16) + AES-256-CFB128 密文 -> 明文(校验MD5)"""
-    md5d = blob[0:16]
-    length, = struct.unpack_from('<Q', blob, 16)
-    iv = blob[24:40]
-    ds = length + (16 - length % 16 if length % 16 else 0)
-    pt = AES.new(key, AES.MODE_CFB, iv=iv, segment_size=128).decrypt(blob[40:40+ds])[:length]
-    assert hashlib.md5(pt).digest() == md5d, 'MD5 mismatch - wrong key?'
-    return pt
-
-# ---- 目录 ----
-count, = struct.unpack_from('<I', data, pck_start + dir_off)
-pt = fae_decrypt(data[pck_start + dir_off + 4:], key)
-print(f'[+] 目录解密成功（{count} 个文件, {len(pt)} 字节明文）')
-
-# ---- 解析目录条目 ----
-entries, pos = [], 0
-while pos < len(pt):
-    slen, = struct.unpack_from('<I', pt, pos)
-    path = pt[pos+4:pos+4+slen].rstrip(b'\0').decode('utf-8', 'replace')
-    pos += 4 + slen
-    ofs, size = struct.unpack_from('<QQ', pt, pos); pos += 16
-    md5 = pt[pos:pos+16]; pos += 16
-    flg, = struct.unpack_from('<I', pt, pos); pos += 4
-    entries.append((path, ofs, size, md5, flg))
-assert len(entries) == count
-
-# ---- 逐文件解出（条目 size 是明文长度；blob 实长 = 40 + ceil(size/16)*16）----
-os.makedirs('solve_out', exist_ok=True)
-for path, ofs, size, md5, flg in entries:
-    start = pck_start + file_base + ofs
-    if flg & 1:  # 文件本体也是加密 blob
-        content = fae_decrypt(data[start:start + 40 + (size+15)//16*16], key)
-    else:
-        content = data[start:start+size]
-    ok = hashlib.md5(content).digest() == md5
-    outp = os.path.join('solve_out', path.replace('\\','/').lstrip('./'))
-    os.makedirs(os.path.dirname(outp) or 'solve_out', exist_ok=True)
-    open(outp, 'wb').write(content)
-    print(f'    [{"ENC" if flg&1 else "PLA"}]{"OK " if ok else "BAD"} {path} ({len(content)} B)')
-```
-
-实测输出（节选）：
-
-```
-[+] 目录解密成功（12 个文件, 836 字节明文）
-    [ENC]OK scripts/flag_manager.gdc (1590 B)
-    [ENC]OK scripts/main.gdc (7318 B)
-    ...共 12 个文件，MD5 全部通过
-```
+恢复完成后，输出目录里就是完整工程，`scripts/flag_manager.gd`、`scripts/main.gd` 都已经是反编译好的源码。
 
 ---
 
-## 第 5 步：解压 .gdc，挖出常量池
+## 第 5 步：读源码，挖出铸造算法
 
-`.gdc` = GDScript 编译 token 流：`"GDSC"` 魔数 + 版本等共 12 字节头 + **zstd 压缩流**：
+打开恢复出来的 `scripts/flag_manager.gd`，关键部分一目了然：
 
-```python
-import zstandard, re
+```gdscript
+const ALPHABET := "5n4k3G0dTc7f9"          # 13 字符字母表
+const FLAG_LEN := 24
+const DECOY := "flag{Y0u_W1sh_It_W4s_Th1s_E4sy}"   # 诱饵：反作弊不过关时给假货
 
-raw = open('solve_out/scripts/flag_manager.gdc', 'rb').read()
-print('头部:', raw[:12].hex(' '))                      # 47 44 53 43 ... = "GDSC"
-tokens = zstandard.ZstdDecompressor().stream_reader(raw[12:]).read()
-print('解压后:', len(tokens), 'bytes')
+func _key() -> String:
+	return "sn4k3" + "-50000" + "-g0d0t" + "-2026"   # KEY 四分片拼接
 
-# 字符串常量
-for s in re.findall(rb'[\x20-\x7e]{4,}', tokens):
-    t = s.decode()
-    if re.search(r'flag|n4k3|50000|g0d0t|2026', t):
-        print('  str:', repr(t))
+func _mint() -> String:            # 到达 50000 分时现场铸造
+	var s := _fnv1a(_key())        # KEY --FNV-1a--> 32bit 种子
+	var out := ""
+	for _i in FLAG_LEN:            # 24 轮
+		s = _xs(s)                 # xorshift32
+		out += ALPHABET[s % ALPHABET.length()]
+	return "flag{" + out + "}"
 
-# 数值常量（以二进制 int 形式躺在池子里）
-import struct as st
-for v, name in [(2166136261,'FNV offset basis'), (16777619,'FNV prime'),
-                (24,'FLAG_LEN'), (13,'字母表长度')]:
-    if st.pack('<I', v) in tokens:
-        print(f'  int: {v}  <- {name}')
+func _fnv1a(text: String) -> int:
+	var h := 2166136261            # FNV-1a offset basis
+	for b in text.to_utf8_buffer():
+		h = ((h ^ b) * 16777619) & 0xFFFFFFFF   # FNV-1a prime
+	return h
+
+func _xs(s: int) -> int:
+	s = (s ^ ((s << 13) & 0xFFFFFFFF)) & 0xFFFFFFFF
+	s = s ^ (s >> 17)
+	s = (s ^ ((s << 5) & 0xFFFFFFFF)) & 0xFFFFFFFF
+	return s
 ```
 
-实测输出：
+要抓的重点：
 
-```
-头部: 47 44 53 43 65 00 00 00 f0 12 00 00
-解压后: 4848 bytes
-  str: 'flag{Y0u_W1sh_It_W4s_Th1s_E4sy}'     ← 诱饵
-  str: '5n4k3G0dTc7f9'                        ← 13字符字母表
-  str: 'sn4k3'  str: '-50000'
-  str: '-g0d0t' str: '-2026'                  ← KEY 的四个分片(拼接存储)
-  str: 'flag{'  str: 'integrity check failed'
-  int: 2166136261  <- FNV offset basis
-  int: 16777619    <- FNV prime
-  int: 24          <- FLAG_LEN
-  int: 13          <- 字母表长度
-```
+- **KEY**：`sn4k3-50000-g0d0t-2026`（分片拼接，源码里直接写着）
+- **算法身份**：`2166136261 + 16777619` 是 FNV-1a 32bit 的活招牌；移位 `13/17/5` 是 xorshift32 标准参数
+- **诱饵**：`flag{Y0u_W1sh_It_W4s_Th1s_E4sy}` 是假的，别交
 
-`2166136261(0x811C9DC5) + 16777619(0x01000193)` 是 **FNV-1a 32bit** 的活招牌；配合移位 `13/17/5` 即 **xorshift32**。要完整源码可把 `.gdc` 丢给 GDRE Tools 反编译成 `.gd`。
+> 附：若恢复产物只有 `.gdc`（没勾选脚本反编译），它是 `GDSC` 头 + zstd 压缩的 token 流，
+> 手工解压同样能挖到这些常量（把路径换成你的 GDRE 输出目录）：
+>
+> ```python
+> import zstandard, re
+> raw = open(r'<GDRE输出目录>/scripts/flag_manager.gdc', 'rb').read()
+> tokens = zstandard.ZstdDecompressor().stream_reader(raw[12:]).read()
+> for s in re.findall(rb'[\x20-\x7e]{4,}', tokens):
+>     print(s)
+> ```
 
 ---
 
-## 第 6 步：离线复现 flag（不再碰游戏）
+## 第 6 步：接下来写个脚本，离线复现 flag（不再碰游戏）
+
+读懂 `_mint()` 后照抄逻辑，12 行复现：
 
 ```python
 ALPHABET = "5n4k3G0dTc7f9"
