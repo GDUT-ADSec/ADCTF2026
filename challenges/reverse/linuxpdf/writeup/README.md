@@ -4,7 +4,7 @@
 
 使用对应浏览器打开 Linuxpdf 得到如下场景
 
-![broken](./images/page1.png)
+![](./images/page1.png)
 
 可以发现最底下提供了对应的源代码地址
 
@@ -14,7 +14,7 @@
 
 找到构建 Linuxpdf 的 build.sh 并简短审阅源代码
 
-![broken](./images/page0.png)
+![](./images/page0.png)
 
 发现关键 embed_files.py file_template.js
 
@@ -24,13 +24,13 @@
 
 embed_files 翻译过来是嵌入文件
 
-![broken](./images/page2.png)
+![](./images/page2.png)
 
 从这里我们可以看见一个文件是经过了 zlib 再过标准 base64 塞给 __files_data__
 
 我们再去看 file_template.js
 
-![broken](./images/page3.png)
+![](./images/page3.png)
 
 构建后会形成如下例样：
 
@@ -43,13 +43,13 @@ for (let filename in embedded_files) {
 
 写出dump的脚本进行扫描
 
-![broken](./images/page4.png)
+![](./images/page4.png)
 
 那么又有一个问题了，输出这么多文件，难道都是有用的吗？
 
 当然不是了，我们可以根据文件由大到小，使用如下方式查看是否有实际内容
 
-![broken](./images/page5.png)
+![](./images/page5.png)
 
 Binary file 的显然是没有东西的，且加载后也可以先 shift + f12 查找可疑字符串
 
@@ -57,11 +57,11 @@ Binary file 的显然是没有东西的，且加载后也可以先 shift + f12 �
 
 ## 解法1 动调
 
-![broken](./images/page6.png)
+![](./images/page6.png)
 
 Ctrl + X 追一下字符串可追到 sub_1095C
 
-![broken](./images/page7.png)
+![](./images/page7.png)
 
 开动调，题目要求输入一个 1-100 的随机数 随后便触发了 SIGFPE signal，然后崩溃了
 
@@ -77,13 +77,13 @@ Ctrl + X 追一下字符串可追到 sub_1095C
 
 观察走到正确逻辑的前提函数 sub_106B2
 
-![broken](./images/page8.png)
+![](./images/page8.png)
 
 审计该函数发现这是一个走迷宫的小游戏，且迷宫位于 byte_83000
 
 但是直接 dump 出迷宫并写 BFS 搜索无法找到解
 
-![broken](./images/page9.png)
+![](./images/page9.png)
 
 可以看到这里对 byte_83000 做了一次处理，但是我们既然过了反调试，没必要逆向该算法，直接下断点直接 dump 出迷宫并写 BFS 搜索即可
 
@@ -95,7 +95,7 @@ Ctrl + X 追一下字符串可追到 sub_1095C
 
 其实只是对上述的加密算法进行处理罢了，主要思想殊途同归，注意到这是一个暴露的 Linear Congruential Generator，线性同余生成器
 
-![broken](./images/page10.png)
+![](./images/page10.png)
 
 ```py
 import struct
