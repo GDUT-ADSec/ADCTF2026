@@ -34,7 +34,7 @@ flowchart LR
 
 Flask 作为 Web 应用开发框架，其存在目的就是把底层通用的 HTTP 请求处理、路由、模板渲染等功能封装起来，方便开发者使用。通常，服务端接收 HTTP 报文时只需要 body 和一些常见的 header，并没有给协议层留太多操作空间 —— 查看 HTTP 报文中的 HTTP 版本就是其中一项。
 
-[WSGI 规定的 `envirn` 变量](https://peps.python.org/pep-3333/#environ-variables) 中有 `SERVER_PROTOCOL` 这个字段（名字叫“服务器协议”，但是他的语义是“客户端发请求时用的协议版本”，难绷）
+[WSGI 规定的 `environ` 变量](https://peps.python.org/pep-3333/#environ-variables) 中有 `SERVER_PROTOCOL` 这个字段（名字叫“服务器协议”，但是他的语义是“客户端发请求时用的协议版本”，难绷）
 
 问一下 AI, 他说 `SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值...?
 
