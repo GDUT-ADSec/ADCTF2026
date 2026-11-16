@@ -34,6 +34,8 @@ RUN apt-get update \
 # 依赖 + 源码
 COPY --from=pydeps /app/.venv /app/.venv
 COPY backend/src /app/src
+# 题目自带的受限原图（只由 Flask 的 /static/00_雪峰.jpg 提供，不进 nginx 静态目录）
+COPY backend/assets /app/assets
 # 前端产物交给 nginx 静态托管
 COPY --from=web /repo/frontend/dist /srv/www
 
@@ -44,7 +46,8 @@ COPY backend/docker/supervisord/challenge.conf /etc/supervisor/conf.d/challenge.
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH="/app/src" \
     PYTHONUNBUFFERED=1 \
-    CHALLENGE_WEB_ROOT="/srv/www"
+    CHALLENGE_WEB_ROOT="/srv/www" \
+    CHALLENGE_ASSETS_DIR="/app/assets"
 
 # 健康检查故意打 nginx 自己的端点，不碰 Flask —— 否则一探测就点亮 200
 # （design.md §3.2：记录的是实际写出的状态码）

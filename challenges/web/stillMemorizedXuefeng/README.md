@@ -4,13 +4,6 @@
 
 ## 快速开始
 
-构建前端 `dist`:
-
-```shell
-cd source/frontend
-npm run build
-```
-
 用 Docker 启动容器（**在 `source` 目录执行**）：
 
 ```shell
@@ -19,7 +12,7 @@ cd source
 docker build -f backend/Dockerfile -t xuefeng:latest .
 
 docker run --rm -p 8000:80 \
-  -e CHALLENGE_FLAG='flag{this_is_the_real_one}' \
+  -e CHALLENGE_FLAG='flag{this_is_a_test_flag_for_challenge_still_remembered_xuefeng}' \
   --name xuefeng xuefeng:latest
 ```
 

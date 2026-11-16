@@ -29,6 +29,13 @@ export const SITE_ASSETS: Readonly<Record<StatusSeq, string>> = {
 }
 
 /**
- * 点击雪峰老师的略缩图后，会请求另一个 url, 而该 URL 在 Flask 侧会被拦截，返回 403 Forbidden
+ * 点击雪峰老师的略缩图后，会请求这个 URL。
+ *
+ * 注意：原图**不在前端产物里**（否则 nginx 的 `location /static/` 会直接返回 200，
+ * 绕过 Flask 的认证逻辑）。它只存在于后端 `backend/assets/`，由 Flask 的
+ * `/static/00_雪峰.jpg` 路由提供：
+ *   - 不带 Authorization → 401
+ *   - 带了但不对          → 403
+ *   - 正确凭据            → 200
  */
 export const ENTRY_TARGET_ASSET = '/static/00_雪峰.jpg'

@@ -14,11 +14,13 @@ from flask import Flask, abort, jsonify, send_from_directory, request, redirect,
 from werkzeug.exceptions import BadRequest
 
 from constants import (
+    ASSETS_DIR,
     DIST_DIR,
     UPLOAD_DIR,
     TOTAL_FRAGMENTS,
     STORE,
     GALLERY,
+    FRAGMENTS,
     MAX_UPLOAD_BYTES,
     MAX_UPLOADS,
     UPLOAD_WINDOW,
@@ -34,28 +36,6 @@ STATUS_SEQ = {101: 1, 200: 2, 201: 3, 301: 4, 307: 5, 400: 6, 401: 7, 403: 8,
 
 # 访问 /static/00_雪峰.jpg 的 auth 头
 _XUEFENG_AUTH = "xtfglkuiwohljideni"
-
-# 测试用flag碎片
-FRAGMENTS = {
-    1: "flag{0101}",
-    2: "flag{0202}",
-    3: "flag{0303}",
-    4: "flag{0404}",
-    5: "flag{0505}",
-    6: "flag{0606}",
-    7: "flag{0707}",
-    8: "flag{0808}",
-    9: "flag{0909}",
-    10: "flag{1010}",
-    11: "flag{1111}",
-    12: "flag{1212}",
-    13: "flag{1313}",
-    14: "flag{1414}",
-    15: "flag{1515}",
-    16: "flag{1616}",
-    17: "flag{1717}",
-    18: "flag{1818}",
-}
 
 
 def _checkUploadRate() -> float:
@@ -144,7 +124,8 @@ def xuefeng():
     if auth != _XUEFENG_AUTH:
         return jsonify({"msg": "403 Forbidden"}), 403
     
-    return send_from_directory(DIST_DIR / "static", "00_雪峰.jpg")
+    # 原图不在前端产物里（否则 nginx 的 /static/ 会直接返回 200，绕过 401/403）
+    return send_from_directory(ASSETS_DIR, "00_雪峰.jpg")
 
 
 @app.get("/api/progress")

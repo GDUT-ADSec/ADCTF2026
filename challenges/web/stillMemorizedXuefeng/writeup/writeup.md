@@ -38,7 +38,7 @@ Flask 作为 Web 应用开发框架，其存在目的就是把底层通用的 HT
 
 问一下 AI, 他说 `SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值...?
 
-![那我还能说啥啊](./imgs/design_1.png)
+<img src="./imgs/design_1.png" alt="`SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值" width=300>
 
 总之，想要记录 Client 发来的报文的 HTTP 版本，就必须脱离 WSGI，找一个**在 HTTP 解析阶段就能产出响应**的组件，把报文第一行的 `GET / HTTP/1.1` 版本号单独抽出来。
 
@@ -46,11 +46,32 @@ Flask 作为 Web 应用开发框架，其存在目的就是把底层通用的 HT
 
 我就是**为了这碟醋（505）才包的这盘饺子（nginx）~**
 
+经过前面的分析得知，WSGI 接口的 HTTP 服务器不会维护 “客户端请求的 HTTP 版本” 的类似字段。也就是说 Flask 根本判断不了 werkzeug 有没有收到不支持的 HTTP 版本，更不会返回 505.
+
+我的思路是：在 werkzeug 接收 Client 请求之前，多加一层能接收 HTTP 版本号的服务器（Nginx）. 为此，需要修改部分 nginx 的默认配置 (`source/backend/docker/conf.d/challenge.conf`)：
+
+```conf
+error_page 400 =400 /__record/400;
+error_page 414 =414 /__record/414;
+error_page 505 =505 /__record/505;
+
+...
+
+location ~ ^/__record/(?<record_status>[0-9]+)$ {
+    internal;
+    proxy_pass               http://127.0.0.1:5000;
+    proxy_set_header         X-Record-Status $record_status;
+    proxy_http_version       1.1;
+    proxy_set_header         Connection "";
+    proxy_set_header         Host $host;
+}
+```
+
 ### 技术选型
 
-前端：React + Vite + BootStrap 构建出 `dist`
-后端：Python Flask
-服务器：nginx
+前端：React + Vite + BootStrap  
+后端：Flask + werkzeug  
+服务器：nginx  
 
 ## 你可能会用到的工具
 
@@ -107,7 +128,31 @@ Flask 作为 Web 应用开发框架，其存在目的就是把底层通用的 HT
 通过快速发送请求让服务器“暂时宕机”。可以写一个 Python 脚本，比如：
 
 ```python
-...
+import time
+import urllib.request
+
+URL = "http://localhost:8000/api/gallery"
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de"
+    "0000000c49444154789c63f8cfc0000003010100c9fe92ef0000000049454e44ae426082"
+)
+
+for i in range(1, 9):
+    boundary = "----xb"
+    body = (
+        f"--{boundary}\r\n"
+        'Content-Disposition: form-data; name="image"; filename="x.png"\r\n'
+        "Content-Type: image/png\r\n\r\n"
+    ).encode() + PNG + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(
+        URL, data=body, method="POST",
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    try:
+        with urllib.request.urlopen(req) as r:
+            print(i, r.status)
+    except urllib.error.HTTPError as e:
+        print(i, e.code)
 ```
 
 ---
