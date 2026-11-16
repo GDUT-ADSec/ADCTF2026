@@ -66,7 +66,7 @@ magic=b'GDPC' version=3 engine=4.5.1
 flags=3 = 0b00000011  -> bit0(目录加密)=1, bit1=1
 ```
 
-结论：目录级加密（连文件列表都是密文）。GDRE Tools 直接打开会报误导性的 `Incorrect encryption key`（它不支持 `encrypt_directory`）。
+结论：目录级加密（连文件列表都是密文）——没有 key 密码学上寸步难行（GDRE 不填 key 或 key 不对时同样打不开）。
 
 ---
 

@@ -52,7 +52,7 @@ if span < (_food_times.size() - 1) * MIN_FOOD_GAP_MS: return DECOY
 +40  64B  保留
 ```
 
-`flags bit0 = 1` 说明目录结构被 AES 加密。用 gdsdecomp（GDRE Tools）直接打开 → 解析失败，确认是**自编模板 + 全加密导出**（官方模板不含密钥，出题人自己编译了带密钥的模板）。
+`flags bit0 = 1` 说明目录结构被 AES 加密。不提供密钥用 gdsdecomp（GDRE Tools）直接打开 → 失败，确认是**自编模板 + 全加密导出**（官方模板不含密钥，出题人自己编译了带密钥的模板）。
 
 ---
 
@@ -64,7 +64,7 @@ Godot 的 PCK 加密密钥在**模板编译期**通过环境变量 `SCRIPT_AES25
 
 ### 陷阱：直接用挖到的数组解密 = 乱码
 
-无论用哪种姿势挖到那 32 字节（`d9b0738f…6966`），直接喂给解密脚本 / GDRE 都会 MD5 校验失败。**模板被魔改：数组里的 key 在使用前还要过一道变换。**
+无论用哪种姿势挖到那 32 字节（`d9b0738f…6966`），直接喂给解密脚本（MD5 校验失败）或 GDRE（报 `Incorrect encryption key`）都解不开。**模板被魔改：数组里的 key 在使用前还要过一道变换。**
 
 ### 方法 A：静态反编译（标准姿势，IDA / Ghidra 皆可）
 
@@ -149,11 +149,9 @@ scripts/flag_manager.gdc                       1590 B   ★ flag 铸造（编译
 
 > 捷径：GDRE Tools（gdsdecomp）GUI 里 "Recover" 并填入密钥 hex 也能一键解包加密 PCK；本节脚本是不依赖第三方 GUI 的纯手工路线。
 >
-> **实测（2026-11 补充）**：GDRE v2.7.4（截稿最新版）直接打开加密 exe 时，即使填对密钥也报 `Incorrect encryption key`——它不支持 `encrypt_directory`（目录级加密），该报错信息有误导性。可靠姿势是先用 `tools/repack_plain.py` 把解密后的资源重打包成无加密 PCK，再交给 GDRE：
-> ```
-> python tools/repack_plain.py snake50000.exe c37d17d9...eb rebuilt_plain.pck
-> GDRE → Recover → 选 rebuilt_plain.pck   ← 无需密钥，实测正常恢复出全部源码
-> ```
+> **实测更正（2026-11 复测）**：GDRE v2.7.4 在 Recover 中填入**正确密钥**即可完整恢复本 exe（含目录级加密）——此前"v2.7.4 不支持 encrypt_directory、填对 key 也报错"的记录系当时测试方式有误，已作废。注意两点：
+> 1. 不填密钥、或密钥错误（例如直接用从 `.data` 提取的存储 key）时同样报 `Incorrect encryption key`——此时是 key 不对，不是工具不支持
+> 2. `tools/repack_plain.py` 重打包路线仍可作为不依赖 GUI 的替代方案
 
 ---
 
@@ -254,7 +252,7 @@ flag{f54cc4Tnkcf74dTdcT4974f9}
 
 | 防线 | 预期 | 实际 |
 |---|---|---|
-| 自编模板 + PCK 全加密（目录+所有文件 AES） | 挡 gdsdecomp 一键反编译 | ✅ 有效（GDRE v2.7.4 直接打开即失败） |
+| 自编模板 + PCK 全加密（目录+所有文件 AES） | 挡 gdsdecomp 无钥一键反编译 | ✅ 有效（无正确 key 时 GDRE 无法恢复；正确 key 需先还原 T 变换） |
 | **key 变换混淆（v2 新增）** | 挡「挖出 .data 数组直接解密」与已泄漏的旧密钥 | ✅ 有效——直接用存储数组 MD5 必败；需逆向模板还原 T。T 感知扫描仍可 0.6s 命中（writeup 如实披露） |
 | flag 动态铸造，二进制零 flag 痕迹 | 挡 `strings` 搜 flag | ✅ 有效（加密层内确实搜不到） |
 | KEY 分片存储 | 挡直接搜完整 KEY | ⚠️ 部分有效——zstd 常量池里四个分片裸奔，拼接顺序肉眼可猜 |
