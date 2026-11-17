@@ -24,7 +24,7 @@ UPLOAD_DIR = Path(_REPO_ROOT / "backend" / "gallery")
 
 TOTAL_FRAGMENTS = 18  # 碎片总数
 
-# 本地开发用的假 flag（生产由平台通过 CHALLENGE_FLAG 注入）
+# 本地开发用的假 flag（生产由平台通过 FLAG 注入）
 _DEV_FLAG = "flag{dev_" + "0" * 32 + "}"
 
 
@@ -42,12 +42,12 @@ def _splitFlag(flag: str, total: int) -> dict[int, str]:
     `ProgressStore.addSeq` 会跳过空碎片，导致该序号永远拿不到内容。
     """
     if not (flag.startswith(_FLAG_PREFIX) and flag.endswith(_FLAG_SUFFIX)):
-        raise ValueError(f"CHALLENGE_FLAG 必须以 {_FLAG_PREFIX} 开头、以 {_FLAG_SUFFIX} 结尾")
+        raise ValueError(f"FLAG 必须以 {_FLAG_PREFIX} 开头、以 {_FLAG_SUFFIX} 结尾")
 
     inner = flag[len(_FLAG_PREFIX) : -len(_FLAG_SUFFIX)]
     if len(inner) < total:
         raise ValueError(
-            f"CHALLENGE_FLAG 中间部分长度 {len(inner)} 小于碎片数 {total}，无法切分"
+            f"FLAG 中间部分长度 {len(inner)} 小于碎片数 {total}，无法切分"
         )
 
     base, extra = divmod(len(inner), total)
@@ -63,12 +63,12 @@ def _splitFlag(flag: str, total: int) -> dict[int, str]:
     return fragments
 
 
-CHALLENGE_FLAG = os.environ.get("CHALLENGE_FLAG", _DEV_FLAG)
+FLAG = os.environ.get("FLAG", _DEV_FLAG)
 
-if "CHALLENGE_FLAG" not in os.environ:
-    print(f"[warn] CHALLENGE_FLAG 未设置，使用开发用假 flag：{CHALLENGE_FLAG}")
+if "FLAG" not in os.environ:
+    print(f"[warn] FLAG 未设置，使用开发用假 flag：{FLAG}")
 
-FRAGMENTS: dict[int, str] = _splitFlag(CHALLENGE_FLAG, TOTAL_FRAGMENTS)
+FRAGMENTS: dict[int, str] = _splitFlag(FLAG, TOTAL_FRAGMENTS)
 
 MAX_UPLOAD_BYTES = 1024 * 1024 # 图片上传大小限制
 MAX_UPLOADS = 10 # 图片上传数量限制

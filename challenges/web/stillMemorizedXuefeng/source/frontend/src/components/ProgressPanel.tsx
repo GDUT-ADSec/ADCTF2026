@@ -41,10 +41,6 @@ export function ProgressPanel({
 
       <dl className="meta">
         <div className="meta__row">
-          <dt>容器 ID</dt>
-          <dd className="mono">{snapshot?.sessionId ?? '（尚未分配）'}</dd>
-        </div>
-        <div className="meta__row">
           <dt>已收集</dt>
           <dd>
             <strong className="progress__count">

@@ -159,7 +159,7 @@ export function ChallengePage({
           </div>
           {failedWithoutData ? (
             <p className="empty">
-              进度加载失败：{challenge.error ?? '未知错误'}。这不代表进度为 0，请重试。
+              进度加载失败：{challenge.error ?? '未知错误'}。若反复出现该错误，请联系出题人。
             </p>
           ) : challenge.snapshot === null ? (
             <p className="empty">正在加载进度…</p>
@@ -194,7 +194,7 @@ export function ChallengePage({
         ) : (
           <p>
             碎片按序号 01~18 排列，集齐 {total} 块后依次拼接即为完整 flag。
-            若进度未变化，可对照右侧会话 ID 确认当前会话是否变化。
+            若进度未变化，可尝试刷新页面。
           </p>
         )}
       </footer>
