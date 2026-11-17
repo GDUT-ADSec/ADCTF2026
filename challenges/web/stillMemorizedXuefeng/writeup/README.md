@@ -38,7 +38,7 @@ Flask 作为 Web 应用开发框架，其存在目的就是把底层通用的 HT
 
 问一下 AI, 他说 `SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值...?
 
-<img src="./imgs/design_1.png" alt="`SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值" width=300>
+<img src="./images/design_1.png" alt="`SERVER_PROTOCOL` 在 HTTP 版本大于 2.0 时根本不会被赋值" width=300>
 
 总之，想要记录 Client 发来的报文的 HTTP 版本，就必须脱离 WSGI，找一个**在 HTTP 解析阶段就能产出响应**的组件，把报文第一行的 `GET / HTTP/1.1` 版本号单独抽出来。
 
@@ -81,6 +81,27 @@ location ~ ^/__record/(?<record_status>[0-9]+)$ {
 
 ## 复现方法
 
+### 基本探测
+
+访问 `/robots.txt`, 可以拿到该页面的部分可达路由：
+
+```txt
+User-agent: *
+Disallow: /api/gallery
+Disallow: /api/album
+Disallow: /api/trash
+Disallow: /api/teapot
+Disallow: /ws
+```
+
+面板上还有一个图片上传功能，我们可以试着上传并记录下他的 HTTP History:
+
+![上传 / 删除图片的 HTTP History](./images/scan.png)
+
+发现图片的上传和删除是通过 POST 或 DELETE `/api/gallery` 实现的。
+
+至此，这个面板的 API 就被我们探测完了，接下来就是利用这些 API, 让服务端返回 18 个状态码。
+
 ### 简单的
 
 - 200 OK：点击即送，GET 任意路由即可。
@@ -100,6 +121,10 @@ location ~ ^/__record/(?<record_status>[0-9]+)$ {
 ---
 
 - 404 Not Found：访问任意不存在的资源即可。
+
+> 如果你使用 nuclei 等目录扫描 / 探测工具，扫描的过程可以顺手点亮 404.
+
+---
 
 - 405 Method Not Allowed：比如 PUT `/api/gallery`.
 
@@ -155,6 +180,8 @@ for i in range(1, 9):
         print(i, e.code)
 ```
 
+本题设定的请求频率上限是 "1s 内上传图片数量不超过 5". 详见 `challenges\web\stillMemorizedXuefeng\source\backend\src\app.py` 中的 `_checkUploadRate()` 函数，用**滑动窗口**控制单位时间的上传数。
+
 ---
 
 - 101 Switching Protocol
@@ -178,7 +205,7 @@ new WebSocket(`ws://${location.host}/ws`)
 await fetch('/api/progress').then(r => r.json()).then(d => d.fragments['1'])
 ```
 
-![在浏览器控制台新建 WebSocket 连接](imgs/101.png)
+![在浏览器控制台新建 WebSocket 连接](./images/101.png)
 
 ---
 

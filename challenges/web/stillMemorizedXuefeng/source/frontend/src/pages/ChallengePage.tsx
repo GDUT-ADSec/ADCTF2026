@@ -56,8 +56,7 @@ export function ChallengePage({
   }, [])
 
   /**
-   * 点击入口格（第 19 格）：请求那张被路由限制的图片，服务端返回 403 后，
-   * 状态码激活逻辑会把 08 号 Forbidden 点亮 —— 所以这里只需要刷新一次进度。
+   * 点击第 19 格后，刷新一次进度。
    */
   const handleEntryClick = useCallback(() => {
     void requestRestrictedResource().then(() => {

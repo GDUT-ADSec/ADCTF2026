@@ -1,6 +1,6 @@
 import { ChallengePage } from './pages/ChallengePage'
 import { httpSource } from './challenge/httpSource'
-import { mockSource } from './challenge/mockSource'
+// import { mockSource } from './challenge/mockSource'
 import { useChallenge } from './hooks/useChallenge'
 import './App.css'
 

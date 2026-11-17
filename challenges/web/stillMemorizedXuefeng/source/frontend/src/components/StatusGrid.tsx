@@ -11,10 +11,6 @@ type StatusGridProps = {
   readonly onActivate: (seq: StatusSeq | null) => void
   /** 点击已触发的 cell 时回调，用于放大查看图片。 */
   readonly onOpenImage: (seq: StatusSeq) => void
-  /**
-   * 点击「入口格」（如图中第 19 格）时回调：它会去请求一张被路由限制的图片，
-   * 由服务端返回 403 并点亮对应的状态码（08 号 Forbidden）。
-   */
   readonly onEntryClick: () => void
   /**
    * 选手上传的图片 —— 会作为**新的 cell** 追加在固定格子之后。
