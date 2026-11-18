@@ -2,7 +2,8 @@
 set -e
 
 gcc -o ghost ghost.c \
-    -no-pie -fno-stack-protector -O0 -s -fcf-protection=none
+    -fPIE -pie -Wl,-z,relro,-z,now \
+    -fno-stack-protector -O0 -s -fcf-protection=none
 
 patchelf --set-interpreter ./ld-linux-x86-64.so.2 \
          --set-rpath . ./ghost
