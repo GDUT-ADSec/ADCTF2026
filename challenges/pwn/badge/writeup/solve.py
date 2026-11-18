@@ -11,7 +11,7 @@ context.arch = 'amd64'
 context.log_level = 'info'
 
 BIN = './badge'
-BACKDOOR = 0x401176            # nm badge | grep backdoor
+BACKDOOR = 0x401176            # objdump 里调 system 的那段
 OFFSET = 0x20 + 8              # char buf[0x20] + saved rbp
 
 
