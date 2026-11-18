@@ -27,7 +27,7 @@
 
 路线一（常规做法）：我们不难注意到，可以将/oauth2/authorize?scope=base&response_type=code&redirect_uri=http%3A%2F%2F134.175.144.66%3A32071%2Fsso&app_id=dosharesc后面的四个参数拼接到/sso后面，变成/sso?scope=base&response_type=code&redirect_uri=http%3A%2F%2F134.175.144.66%3A32071%2Fsso&app_id=dosharesc
 
-路线二（我的做法）：我们猜测/sso端点存在隐藏参数，用著名的arjun工具（[github.com/s0md3v/Arjun](https://github.com/s0md3v/Arjun)）进行fuzz
+路线二（我的做法）：我们猜测/sso端点存在隐藏参数，用著名的arjun工具（[](https://github.com/s0md3v/Arjun)）进行fuzz
 
 ```
 arjun -u "http://134.175.144.66:32071/sso" -m get --disable-redirects -w Allparam.txt
@@ -37,7 +37,7 @@ arjun -u "http://134.175.144.66:32071/sso" -m get --disable-redirects -w Allpara
 
 本场景中，由于直接访问/sso会发生重定向，但是我们就是要测试/sso端点的参数，所以需要加--disable-redirects禁用重定向。
 
-用arjun默认字典扫描结果不全，推荐fuzzdict（[github.com/cpkkcb/fuzzDicts](https://github.com/cpkkcb/fuzzDicts)）字典中的allparam.txt
+用arjun默认字典扫描结果不全，推荐fuzzdict（[](https://github.com/cpkkcb/fuzzDicts)）字典中的allparam.txt
 
 6.反正两种做法都是殊途同归，发现app_id参数修改为非默认值时会回显：
 
