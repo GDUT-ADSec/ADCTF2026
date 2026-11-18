@@ -45,19 +45,19 @@
 | 状态码 | 响应由谁写出 | 记录点 | 选手怎么触发 |
 | --- | --- | --- | --- |
 | 101 | **Flask** | `after_request` | `Upgrade` 头（注意 websocket 特例，见 §4.3） |
-| 200 | Flask | `after_request` | 打开页面 / 任意 GET |
+| 200 | Flask | `after_request` | 任意成功响应（`GET /`、`/robots.txt` 等，不限 `/api/`） |
 | 201 | Flask | `after_request` | `POST /api/gallery` 上传图片 |
 | 301 | Flask | `after_request` | `GET /api/album` |
 | 307 | Flask | `after_request` | `GET /api/trash` |
 | 400 | Flask | `after_request` | 参数非法 / 畸形 JSON |
 | 401 | Flask | `after_request` | 缺认证头 |
 | 403 | Flask | `after_request` | `GET /api/assets/private/<file>` |
-| 404 | Flask | `after_request` | 不存在的路径 |
-| 405 | Flask | `after_request` | 方法不匹配 |
+| 404 | Flask | `after_request` | 不存在的路径（不限 `/api/`） |
+| 405 | Flask | `after_request` | 方法不匹配（不限 `/api/`） |
 | 409 | Flask | `after_request` | 资源状态冲突 |
 | 411 | Flask | `after_request` | POST **完全不带** `Content-Length` |
 | 412 | Flask | `after_request` | `If-Match` 不匹配 |
-| 414 | **Flask**（推荐） | `after_request` | URI 超过 8KB（nginx 缓冲已调大） |
+| 414 | **Flask**（推荐） | `before_request` / `after_request` | URI 超过 8KB（nginx 缓冲已调大） |
 | 415 | Flask | `after_request` | `Content-Type` 不支持 |
 | 418 | Flask | `after_request` | 彩蛋路径 |
 | 503 | Flask | `after_request` | 同容器短时间高频请求 |
@@ -74,10 +74,41 @@
 
 - **Flask 产生的 17 个**：统一在 `after_request` 里读 `response.status_code` 记录。
   实测确认：**包括 errorhandler 返回的 101，`after_request` 也会被触发**（见 §9）。
+  唯一例外是 414：`before_request` 里另有一次显式 `addSeq`（不依赖 URL 前缀），
+  与 `after_request` 重叠，靠 `addSeq` 幂等去重（见 §4.2）。
 - **nginx 产生的 505（以及极端情况下的 400/414）**：nginx 通过 `error_page`
   内部重定向到 Flask 的 `/__record/<code>`，Flask 在这个端点里记录。
 
 两条链路都会在**状态行发给客户端之前**完成记录。
+
+#### 记录范围：全站，只有一个例外
+
+`after_request` 不再按 URL 前缀过滤，**所有**由 Flask 写出的响应都计入，仅显式排除
+`/__record/`（见下）。因此以下路径也会点亮状态码：
+
+| 请求 | 点亮 | 说明 |
+| --- | --- | --- |
+| `GET /`、`GET /robots.txt` | 200 | 首页 / 任意成功响应都算 |
+| `POST /` 等（方法不匹配） | 405 | 不限于 `/api/` |
+| `GET /<不存在的路径>` | 404 | 打错路径、扫描器探测都会点亮 |
+
+> 这是**记录语义一致性的必然结果**，不是漏洞：既然记录的是实际写出的状态码，
+> 就不该按 URL 人为裁剪。代价是 404 / 405 / 200 的难度显著降低（见 §10）。
+
+反向的一面同样成立：**不经过 Flask 的响应一律不记录**。nginx 直接应答的
+`/static/` 静态文件（`try_files` 命中时）、`/__nginx_health`（`return 200`）、
+`/favicon.*`（`return 204`）都不会进 `after_request`，因此不算触发。
+
+#### 为什么要排除 `/__record/`
+
+`/__record/<code>` 是 nginx `error_page` 内部重定向的落点，它**返回给 nginx 的状态码是 200**，
+真正的 400/414/505 由 nginx 用 `=400` / `=414` / `=505` 回写客户端。若不排除，会出现两个问题：
+
+- 每次触发 nginx 侧状态码都会**顺带把 200 也点亮**，破坏「一次触发 = 一个碎片」的语义
+- `/__record/<未映射的 code>` 内部 `abort(404)`，会把 404 也记进去，链路行为不可推演
+
+因此 `recordStatus()` 开头显式 `return response` 跳过该前缀；该端点的记录由
+`recordFromNginx()` 内部完成（它读的是 URI 里的 `<code>`，不是 `response.status_code`）。
 
 ---
 
@@ -121,7 +152,7 @@ GET /api/progress
 | `totalFragments` | number | 恒为 18 |
 
 > **注意**：这个接口本身返回 200，所以调用它就会点亮序号 02。这是设计使然
-> （记录的是实际写出的状态码），不是 bug。
+> （记录的是实际写出的状态码），不是 bug。同理，打开首页 `GET /` 也会点亮 200。
 
 ### 3.3 相册上传（点亮 201）
 
@@ -278,6 +309,9 @@ GET /__record/<code>
 - **只允许 nginx 内部访问**：用 `internal;` 指令限制，选手直接访问会得到 404
 - 记录 `<code>` 为已触发，返回 200 + `X-Challenge-Fragments`
 - 响应头会被 nginx 透传给客户端，因此选手能拿到碎片
+- **`after_request` 会跳过 `/__record/`**：该端点返回给 nginx 的是 200，
+  真实状态码只存在于 URI 与 `X-Record-Status` 头里，交给 `recordFromNginx()` 记录；
+  若让 `after_request` 也参与，会顺带点亮 200（见 §2.3）
 
 > 实测确认：`error_page 400 =400 /__record/400` 这种形式可行，
 > 但 `@named_location` 形式在请求行错误时会报 `empty URI in redirect`，
@@ -319,6 +353,12 @@ nginx 默认缓冲下，超长 URI 会被 nginx 拦下返回 414，Flask 收不�
 9KB~60KB 的 URI 能透传到 Flask，由 Flask 自己判 414。
 
 好处：判定阈值自己可控（8KB），选手不用发 64KB 的离谱请求。
+
+> 注：414 的响应由 Flask 写出，因此 `after_request` 本来就会记录它。
+> `before_request` 里的那一次显式 `addSeq` 现在与 `after_request` 重叠，
+> 属于冗余埋点 —— 靠 `addSeq` 的幂等性保证不会重复计数
+> （`before_request` 里没有日志，`recorded: 414` 只会打印一次）。
+> 保留它是为了「超长 URI 一定被记录」不依赖 `after_request` 的实现细节。
 
 ### 4.3 101 的 werkzeug 特例（重要）
 
@@ -553,6 +593,8 @@ server {
 | nginx 不透传无 CL 的 POST | 同上 | ✅ 透传（nginx 1.3.9+） |
 | hop-by-hop 头需显式配置 | 不加 `proxy_set_header Upgrade` | ❌ 后端看不到 Upgrade |
 | 12 个常规状态码透传 | 201/301/307/400/401/403/404/405/409/412/415/418 | ✅ 全部原样 |
+| `after_request` 不按 URL 前缀过滤 | Flask test client 打 `GET /nonexistent`、`POST /` | ✅ 记录 404 / 405 |
+| `/__record/` 被 `after_request` 跳过 | Flask test client 打 `/__record/505`、`/__record/999` | ✅ 505 只记序号 18、不再附带 200；未映射的 999 什么都不记；待 nginx 全链路回归 |
 
 ---
 
@@ -564,6 +606,7 @@ server {
 | 不落盘 | 容器重启进度清零 | 平台重启是少数情况，实现简单 |
 | 200 一打开页面就到手 | 难度降低 | 记录语义使然，改特判反而破坏一致性 |
 | 404 可能手滑点亮 | 难度降低 | 同上 |
+| 记录范围是全站（只排除 `/__record/`） | 任意不存在的路径点亮 404、任意错误方法点亮 405、`GET /` 点亮 200 | 与「记录实际写出的状态码」保持一致；按 URL 前缀裁剪会让记录语义变成「部分站点的状态码」，无法自圆其说 |
 | 101 不做真实协议切换 | 写完即关连接 | 得分点在响应头，后续连接无所谓 |
 | 503 用计数器模拟 | 不是真实资源耗尽 | 真实压测跨机器不可复现，可能打崩容器 |
 | 505 由 nginx 产生 | 严格说不算「Flask 实现」 | nginx 架构下无法避免，error_page 记录可接受 |

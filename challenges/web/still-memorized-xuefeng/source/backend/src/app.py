@@ -67,11 +67,9 @@ app = Flask(
 @app.before_request
 def reqUriTooLong():
     if len(request.full_path) > 8192:
-        # 选手请求的 URL 不在 after_request 的维护范围内，也应当记录
-        if not request.path.startswith(("/api/", "/static/", "/ws/")):
-            seq = STATUS_SEQ.get(414)
-            if seq is not None:
-                STORE.addSeq(seq, FRAGMENTS.get(seq))
+        seq = STATUS_SEQ.get(414)
+        if seq is not None:
+            STORE.addSeq(seq, FRAGMENTS.get(seq))
         return "URI too long", 414, {"Content-Type": "text/plain; charset=utf-8"}
 
 
@@ -245,11 +243,13 @@ def handleBadRequest(error):
 
 @app.after_request
 def recordStatus(response):
-    if request.path.startswith(("/api/", "/static/", "/ws")):
-        seq = STATUS_SEQ.get(response.status_code)
-        if seq is not None:
-            STORE.addSeq(seq, FRAGMENTS.get(seq))
-            print("recorded:", response.status_code)
+    if request.path.startswith("/__record/"):
+        return response
+
+    seq = STATUS_SEQ.get(response.status_code)
+    if seq is not None:
+        STORE.addSeq(seq, FRAGMENTS.get(seq))
+        print("recorded:", response.status_code)
     return response
 
 @app.after_request
