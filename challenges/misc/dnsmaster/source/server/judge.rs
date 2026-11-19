@@ -2,7 +2,7 @@ use ret2api::audit;
 use ret2api::utils;
 
 const FIRST_HALF = "dN5-m@st3r-Kn0wS-DnS5ec-";
-const TEMPLATE = "can-identify-them-throught-traffic-and-steganography-is-interesting-huh";
+const TEMPLATE = "can-identify-them-through-traffic-and-steganography-is-interesting-huh";
 const ENCRYPT_KEY = "H3llo4DCTf2o26";
 const PREFIX = "flag";
 const MAX_ID = 10000000;
