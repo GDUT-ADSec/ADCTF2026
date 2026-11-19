@@ -31,7 +31,7 @@ github.com/laozhang/plugin-loader
 
 ![mmap](images/02-mmap.png)
 
-*图 2：prot 是 0x7，read 上限 0x20，最后 call \*rax*
+*图 2：prot = 0x7，read 上限 0x20，最后 call rax*
 
 1. `mmap` 的 `prot = 0x7`，读、写、执行都给
 2. `read` 最多读 `0x20 = 32` 字节
