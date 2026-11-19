@@ -15,29 +15,54 @@ void _unused(void)
     system("true");
 }
 
+static void print_header(void)
+{
+    puts("ADCTF 横幅生成器 v0.4");
+    puts("现场横幅，标题里可以写 %s 这类占位符。");
+    puts("");
+}
+
+static void print_prompt(const char *what)
+{
+    puts(what);
+}
+
+static void read_input(char *dst, size_t n)
+{
+    read(0, dst, n);
+}
+
+static void print_title_done(void)
+{
+    puts("");
+    puts("（标题渲染完成。）");
+}
+
+static void print_footer(void)
+{
+    puts("横幅已生成，挂到签到处。");
+}
+
 int main(void)
 {
     char title[0x100];
     char sign[0x100];
 
     init();
+    print_header();
 
-    puts("ADCTF 横幅生成器 v0.4");
-    puts("现场横幅，标题里可以写 %s 这类占位符。");
-    puts("");
-    puts("横幅标题：");
+    print_prompt("横幅标题：");
 
-    read(0, title, 0x100);
+    read_input(title, 0x100);
     printf(title);
-    puts("");
-    puts("（标题渲染完成。）");
+    print_title_done();
 
-    puts("署名：");
+    print_prompt("署名：");
 
-    read(0, sign, 0x100);
+    read_input(sign, 0x100);
     printf(sign);
 
-    puts("横幅已生成，挂到签到处。");
+    print_footer();
 
     return 0;
 }

@@ -11,9 +11,10 @@ $ checksec --file=banner
     Stack:      No canary found
     NX:         NX enabled
     PIE:        No PIE (0x400000)
+    Stripped:   No
 ```
 
-Partial RELRO，GOT 可写；No PIE，地址固定。就这两个条件，基本就是冲着 GOT 去的。
+Partial RELRO，GOT 可写；No PIE，地址固定。就这两个条件，基本就是冲着 GOT 去的。这题没 strip，`main`、`read_input` 这些名字都在。
 
 跑一下：
 
@@ -46,22 +47,24 @@ ADCTF 横幅生成器 v0.4
 0x7ffc1234.0x100.0x7f...
 ```
 
-数字出来了。Ghidra 里 main 是这样：
+数字出来了。Ghidra 里 `main` 是这样（这题没 strip，函数名都在）：
 
 ```c
-undefined8 FUN_004011bf(void)
+undefined8 main(void)
 {
   char local_208 [256];
   char local_108 [256];
 
-  ...
-  read(0,local_108,0x100);
+  init();
+  print_header();
+  print_prompt("横幅标题：");
+  read_input(local_108,0x100);
   printf(local_108);
-  puts("");
-  ...
-  read(0,local_208,0x100);
+  print_title_done();
+  print_prompt("署名：");
+  read_input(local_208,0x100);
   printf(local_208);
-  ...
+  print_footer();
   return 0;
 }
 ```

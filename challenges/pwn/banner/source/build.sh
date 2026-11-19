@@ -2,7 +2,7 @@
 set -e
 
 gcc -o banner banner.c \
-    -no-pie -fno-stack-protector -O0 -s \
+    -no-pie -fno-stack-protector -O0 \
     -fcf-protection=none -Wno-format-security
 
 echo "[+] build ok"
