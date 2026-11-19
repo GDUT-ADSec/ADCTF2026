@@ -35,6 +35,9 @@ github.com/laozhang/plugin-loader
 2. `read` 最多读 `0x20 = 32` 字节
 3. 最后 `call *%rax`，跳到那块内存
 
+![main](images/03-main-ghidra.png)
+*图 3：Ghidra 里 main（`FUN_004011b9`），mmap → read → xor 0x42 → `(*__buf)()`*
+
 所以它不是“有漏洞”，是本来就打算执行你的字节。NX 保护的是栈和堆，`mmap(PROT_EXEC)` 申请的内存不受影响。
 
 ## 两个限制
@@ -49,8 +52,8 @@ github.com/laozhang/plugin-loader
 
 **第二，最多 32 字节。** `shellcraft.sh()` 在 amd64 上是 48 字节，发过去只会进去前 32 字节，后面被截断，跑到一半就 SIGSEGV。
 
-![truncated](images/03-truncated.png)
-*图 3：48 字节的 shellcraft 被截断*
+![truncated](images/04-truncated.png)
+*图 4：48 字节的 shellcraft 被截断*
 
 ## 23 字节的 execve
 
@@ -147,7 +150,7 @@ $ python3 solve.py
 flag{local_test_flag}
 ```
 
-![getshell](images/04-getshell.png)
-*图 4：23 字节版本跑通*
+![getshell](images/05-getshell.png)
+*图 5：23 字节版本跑通*
 
 shellcode 拿 shell 之后 `cat /flag` 就行，用不着 ROP。
