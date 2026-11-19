@@ -49,25 +49,9 @@ ADCTF 横幅生成器 v0.4
 
 数字出来了。Ghidra 里 `main` 是这样（这题没 strip，函数名都在）：
 
-```c
-undefined8 main(void)
-{
-  char local_208 [256];
-  char local_108 [256];
+![main](images/02-main-ghidra.png)
 
-  init();
-  print_header();
-  print_prompt("横幅标题：");
-  read_input(local_108,0x100);
-  printf(local_108);
-  print_title_done();
-  print_prompt("署名：");
-  read_input(local_208,0x100);
-  printf(local_208);
-  print_footer();
-  return 0;
-}
-```
+*图 2：Ghidra 里 main，两次 printf 都直接拿用户输入当格式串*
 
 两次 `printf` 都直接拿用户输入当格式化字符串，后面没有参数，于是顺着栈往上读。`%p` 读，`%n` 写。
 
@@ -81,9 +65,9 @@ undefined8 main(void)
 
 缓冲区开头的 8 个字节对应 `%38$n`。
 
-![offset](images/02-offset.png)
+![offset](images/03-offset.png)
 
-*图 2：%38$p 就是我们填的 8 个 A*
+*图 3：%38$p 就是我们填的 8 个 A*
 
 ## 改哪个 GOT
 
@@ -105,9 +89,9 @@ $ objdump -d banner | grep '@plt>:'
 
 程序里有个没人调用的函数，只执行 `system("true")`，它唯一的作用就是让二进制链上 `system@plt`。跳过去只会执行 `true`，没 shell。
 
-![got](images/03-got.png)
+![got](images/04-got.png)
 
-*图 3：printf@got 和 system@plt*
+*图 4：printf@got 和 system@plt*
 
 ## 写 GOT
 
@@ -169,6 +153,6 @@ $ python3 solve.py
 flag{local_test_flag}
 ```
 
-![getshell](images/04-getshell.png)
+![getshell](images/05-getshell.png)
 
-*图 4：改完 GOT 后在署名里发 /bin/sh*
+*图 5：改完 GOT 后在署名里发 /bin/sh*
