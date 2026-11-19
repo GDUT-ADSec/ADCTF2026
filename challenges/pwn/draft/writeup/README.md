@@ -46,29 +46,9 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 超过 `0x40` 就走告警分支，把缓冲区前 `0x40` 字节吐出来，然后崩。Ghidra 里这个函数是：
 
-```c
-void vuln(void)
-{
-  undefined1 local_58 [72];
-  ssize_t local_10;
+![vuln](images/02-vuln-ghidra.png)
 
-  puts("要记点什么？写完回车保存：");
-  printf("note> ");
-  local_10 = read(0,local_58,0x200);
-  puts("");
-  print_saved();
-
-  if (local_10 < 0x41) {
-    print_diag_ok();
-  }
-  else {
-    print_diag_overflow();
-    write(1,local_58,0x40);
-    puts("");
-  }
-  return;
-}
-```
+*图 2：Ghidra 里 vuln，`read` 能读 0x200，缓冲区只有 0x40*
 
 `local_58` 是缓冲区，`local_10` 是 `read` 的返回值。超过 0x40 走 else，`write(1, buf, 0x40)` 之后再补一个换行。
 
@@ -137,9 +117,9 @@ $ objdump -R draft | grep puts
 0000000000404000 R_X86_64_JUMP_SLOT  puts@GLIBC_2.2.5
 ```
 
-![gadget](images/02-gadget.png)
+![gadget](images/03-gadget.png)
 
-*图 2*
+*图 3*
 
 泄漏在「转储现场」那行后面：
 
@@ -151,9 +131,9 @@ leak = u64(io.recvn(8))
 libc.address = leak - libc.symbols['puts']
 ```
 
-![leak](images/03-leak.png)
+![leak](images/04-leak.png)
 
-*图 3*
+*图 4*
 
 ## ORW
 
@@ -285,8 +265,8 @@ $ cd source && python3 ../writeup/solve.py
 flag{local_test_flag}
 ```
 
-![getshell](images/04-getshell.png)
+![getshell](images/05-getshell.png)
 
-*图 4*
+*图 5*
 
 回跳 `main` 这步不能省：泄完 libc 程序就返回了，没有第二次机会。
