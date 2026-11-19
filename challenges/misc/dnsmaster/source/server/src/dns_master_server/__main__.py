@@ -53,7 +53,11 @@ if __name__ == "__main__":
         print("You can find it on the platform. Simply click on your avatar in the top right corner")
         print("And click [Identity Code] to get one.")
         code = input("ENTER YOUR CODE HERE: ")
-        code_int = int(code, 16)
+        try:
+            code_int = int(code, 16)
+        except ValueError:
+            print("[!] Invalid identity code. Please try again.")
+            raise SystemExit(1)
         resp = httpx.get(f"{SERVER}/api/account/query?code={code_int}")
         try:
             resp.raise_for_status()
