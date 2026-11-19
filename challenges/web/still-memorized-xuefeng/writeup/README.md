@@ -134,7 +134,15 @@ Disallow: /ws
 
 - 409 Conflict: 图片上传数量达到上限（10 张）后，再尝试上传图片
 
+---
+
 - 411 Length Required: POST 请求中没有带 `Content-Length` header.
+
+> 如果你使用 BurpSuite, 可以取消勾选 "Update Content-Length", 然后在重放时手动删除 `Content-Length` header.
+
+![在 BurpSuite 中取消勾选 "Update Content-Length"](./images/411.png)
+
+---
 
 - 412 Precondition Failed: 删除图片时不带 `If-Match` header
 
