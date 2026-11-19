@@ -5,6 +5,7 @@
 ## 附件
 
 ![checksec](images/01-checksec.png)
+
 *图 1*
 
 跑起来是这样：
@@ -29,6 +30,7 @@ github.com/laozhang/plugin-loader
 ## main 里就三件事
 
 ![mmap](images/02-mmap.png)
+
 *图 2：prot 是 0x7，read 上限 0x20，最后 call \*rax*
 
 1. `mmap` 的 `prot = 0x7`，读、写、执行都给
@@ -36,6 +38,7 @@ github.com/laozhang/plugin-loader
 3. 最后 `call *%rax`，跳到那块内存
 
 ![main](images/03-main-ghidra.png)
+
 *图 3：Ghidra 里 main（`FUN_004011b9`），mmap → read → xor 0x42 → `(*__buf)()`*
 
 所以它不是“有漏洞”，是本来就打算执行你的字节。NX 保护的是栈和堆，`mmap(PROT_EXEC)` 申请的内存不受影响。
@@ -53,6 +56,7 @@ github.com/laozhang/plugin-loader
 **第二，最多 32 字节。** `shellcraft.sh()` 在 amd64 上是 48 字节，发过去只会进去前 32 字节，后面被截断，跑到一半就 SIGSEGV。
 
 ![truncated](images/04-truncated.png)
+
 *图 4：48 字节的 shellcraft 被截断*
 
 ## 23 字节的 execve
@@ -151,6 +155,7 @@ flag{local_test_flag}
 ```
 
 ![getshell](images/05-getshell.png)
+
 *图 5：23 字节版本跑通*
 
 shellcode 拿 shell 之后 `cat /flag` 就行，用不着 ROP。
