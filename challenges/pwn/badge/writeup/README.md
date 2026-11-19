@@ -36,6 +36,7 @@ No PIE、没 canary、NX 开着。没 PIE 说明代码段的地址是死的，�
 ```
 
 ![checksec](images/01-checksec.png)
+
 *图 1：checksec 和正常交互*
 
 就是个打印访客证的小程序，输入啥打印啥，看着挺正常。
@@ -54,11 +55,13 @@ $ strings -tx badge | grep 'cat /flag'
 附件是 strip 的，函数名一个没有，拿 `0x2008` 去代码段里找引用它的地方：
 
 ![backdoor](images/02-backdoor.png)
+
 *图 2：顺着 cat /flag 的地址反查*
 
 Ghidra 里这个函数长这样：
 
 ![backdoor-ghidra](images/02b-backdoor-ghidra.png)
+
 *图 3：`FUN_00401176`，就是 `system("cat /flag")` 加一个 `exit(0)`*
 
 那还等啥，直接跳过去。
@@ -84,6 +87,7 @@ $ pwn cyclic -l 0x6161616c6161616b
 ```
 
 ![offset](images/03-offset.png)
+
 *图 4：偏移 40*
 
 ## exp
@@ -112,6 +116,7 @@ flag{local_test_flag}
 ```
 
 ![getshell](images/04-getshell.png)
+
 *图 5：拿到 flag*
 
 那行「警告」是程序自己发现名字太长打的，跟利用没关系——`backdoor` 里 `cat` 完就 `exit` 了。
