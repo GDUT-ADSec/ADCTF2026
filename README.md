@@ -48,7 +48,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-|  |      | [Link](#) |     |
+| Refresh Shortcut | Easy | [Link](challenges/misc/refresh-shortcut) | Luminoria |
 
 ### OSINT
 
