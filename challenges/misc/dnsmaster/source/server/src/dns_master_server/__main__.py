@@ -58,6 +58,7 @@ if __name__ == "__main__":
         except ValueError:
             print("[!] Invalid identity code. Please try again.")
             raise SystemExit(1)
+        print("[*] Wait a sec. Proceeding...")
         resp = httpx.get(f"{SERVER}/api/account/query?code={code_int}")
         try:
             resp.raise_for_status()
@@ -80,7 +81,7 @@ if __name__ == "__main__":
         log(f"Received secret {secret}, which is {verdict}.")
     if secret == SECRET:
         if SERVER:
-            userflag = leet_encode(LEET_KEY, "can-identify-them-throught-traffic-and-steganography-is-interesting-huh", userid)
+            userflag = leet_encode(LEET_KEY, FLAG, userid)
             print(f"[✓] Congratulations! Here is your flag: {userflag}" + "}")
             log(f"User {nickname}(email: {email}, id: {userid}) received the flag. The content is {userflag}" + "}.")
         else:
