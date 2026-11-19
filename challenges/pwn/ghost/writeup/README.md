@@ -62,6 +62,7 @@ hello
 副本已经删掉了，槽位 0 还能读出 `hello`。这就是 UAF。
 
 ![checksec](images/01-checksec.png)
+
 *图 1*
 
 ## 结构体
@@ -85,6 +86,7 @@ struct note {
 反编译出来的 `dup`（`FUN_0010222d`）长这样：
 
 ![dup](images/04-dup-ghidra.png)
+
 *图 2：Ghidra 里复制（`FUN_0010222d`），48 字节结构体直接搬过去，没有任何 malloc*
 
 三组 `*(undefined8 *)` 赋值，把 `size`、`data`、`title`、`flags`、`magic` 原样搬到了目标槽位。`data` 是一个裸指针，两个槽位现在指向同一块堆。
@@ -100,6 +102,7 @@ memset(&notes[i], 0, sizeof(notes[i]));
 另一个槽位完全不知情，`show` / `edit` 照常拿着野指针干活。
 
 ![show](images/05-show-ghidra.png)
+
 *图 3：Ghidra 里查看（`FUN_00101f85`），`write` 的第三个参数是 size*
 
 `write` 按长度输出，不会在 `\x00` 停下，一次能把整个 chunk 读干净。
@@ -168,6 +171,7 @@ libc_base = u64(show(14, 0x100)[:8]) - 0x21ace0
 `0x21ace0` 是这份 libc 的固定偏移，本地用 gdb 量一次就行。
 
 ![leak](images/02-leak.png)
+
 *图 4*
 
 ## 为什么不能改 GOT
@@ -402,4 +406,5 @@ flag{local_test_flag}
 ```
 
 ![getshell](images/03-getshell.png)
+
 *图 5*
