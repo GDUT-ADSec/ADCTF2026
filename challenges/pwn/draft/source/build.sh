@@ -2,7 +2,7 @@
 set -e
 
 gcc -o draft draft.c \
-    -no-pie -fno-stack-protector -O0 -s \
+    -no-pie -fno-stack-protector -O0 \
     -fcf-protection=none -Wno-stringop-overflow
 
 # 固定 libc：把解释器指向同目录的 2.35 ld

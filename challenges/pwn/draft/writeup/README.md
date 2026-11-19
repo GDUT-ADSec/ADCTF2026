@@ -12,9 +12,10 @@ $ checksec --file=draft
     NX:         NX enabled
     PIE:        No PIE (0x3fe000)
     RUNPATH:    b'.'
+    Stripped:   No
 ```
 
-没 canary，栈随便写；NX 开着，不能塞 shellcode，得 ROP。
+没 canary，栈随便写；NX 开着，不能塞 shellcode，得 ROP。这题没 strip，`vuln`、`setup_seccomp` 这些函数名都在。
 
 ![checksec](images/01-checksec.png)
 
@@ -46,21 +47,22 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 超过 `0x40` 就走告警分支，把缓冲区前 `0x40` 字节吐出来，然后崩。Ghidra 里这个函数是：
 
 ```c
-void FUN_00401231(void)
+void vuln(void)
 {
   undefined1 local_58 [72];
   ssize_t local_10;
 
-  puts(&DAT_00402008);
+  puts("要记点什么？写完回车保存：");
   printf("note> ");
   local_10 = read(0,local_58,0x200);
   puts("");
-  puts(&DAT_00402038);
+  print_saved();
+
   if (local_10 < 0x41) {
-    puts(&DAT_004020a0);
+    print_diag_ok();
   }
   else {
-    puts(&DAT_00402060);
+    print_diag_overflow();
     write(1,local_58,0x40);
     puts("");
   }
@@ -77,13 +79,14 @@ void FUN_00401231(void)
 反汇编里 `read` 写的是 `rbp-0x50` 那块，不是 `rbp-0x40`。多了个 `ssize_t n` 局部变量，编译器把 `buf` 挪到了 `rbp-0x50`，`n` 放在 `rbp-0x8`：
 
 ```
-401235: sub    $0x50,%rsp
-40125c: lea    -0x50(%rbp),%rax
-40126d: call   read@plt
-401272: mov    %rax,-0x8(%rbp)     # n
+4012dd: push   %rbp
+4012e1: sub    $0x50,%rsp
+401308: lea    -0x50(%rbp),%rax
+401319: call   read@plt
+40131e: mov    %rax,-0x8(%rbp)     # n
 ...
-4012e1: leave
-4012e2: ret
+40136f: leave
+401370: ret
 ```
 
 所以偏移是 `0x50 + 8 = 88`。
@@ -205,7 +208,7 @@ SCRATCH = 0x404800
 
 PUTS_GOT = elf.got['puts']
 WRITE_PLT = elf.plt['write']
-MAIN = 0x4012E3
+MAIN = 0x401371
 
 PROMPT = "note> ".encode()
 DIAG = "[诊断] 超出缓冲区，校验失败，转储现场：".encode()

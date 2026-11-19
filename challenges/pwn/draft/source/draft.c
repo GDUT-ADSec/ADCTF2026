@@ -27,8 +27,26 @@ void gadget_pop_rdx(void)
     __asm__ volatile("pop %rdx\n\tret");
 }
 
-/* 只允许非 execve 的系统调用 */
-static void setup_seccomp(void)
+/* 0 表示第一次启动，之后是崩溃后被拉起来 */
+static int session;
+
+static void print_banner(int resumed)
+{
+    if (resumed) {
+        puts("笔记 v0.9  ·  上次异常退出，草稿已恢复");
+    } else {
+        puts("笔记 v0.9  ·  离线 · 单文件");
+        puts("每次保存都会自动做一次内容校验。");
+    }
+    puts("");
+}
+
+static void install_no_new_privs(void)
+{
+    prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
+}
+
+static void install_filter(void)
 {
     struct sock_filter filter[] = {
         BPF_STMT(BPF_LD | BPF_W | BPF_ABS,
@@ -42,12 +60,30 @@ static void setup_seccomp(void)
         .filter = filter,
     };
 
-    prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
     prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog);
 }
 
-/* 0 表示第一次启动，之后是崩溃后被拉起来 */
-static int session;
+/* 只允许非 execve 的系统调用 */
+static void setup_seccomp(void)
+{
+    install_no_new_privs();
+    install_filter();
+}
+
+static void print_saved(void)
+{
+    puts("[保存] 已写入 ./notes/draft.note");
+}
+
+static void print_diag_ok(void)
+{
+    puts("[诊断] 校验通过，草稿已归档。");
+}
+
+static void print_diag_overflow(void)
+{
+    puts("[诊断] 超出缓冲区，校验失败，转储现场：");
+}
 
 __attribute__((noinline))
 void vuln(void)
@@ -59,14 +95,14 @@ void vuln(void)
     printf("note> ");
     n = read(0, buf, 0x200);
     puts("");
-    puts("[保存] 已写入 ./notes/draft.note");
+    print_saved();
 
     if (n > (ssize_t)sizeof(buf)) {
-        puts("[诊断] 超出缓冲区，校验失败，转储现场：");
+        print_diag_overflow();
         write(1, buf, sizeof(buf));
         puts("");
     } else {
-        puts("[诊断] 校验通过，草稿已归档。");
+        print_diag_ok();
     }
 }
 
@@ -75,16 +111,8 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stdin, NULL, _IONBF, 0);
 
-    if (session++) {
-        puts("笔记 v0.9  ·  上次异常退出，草稿已恢复");
-    } else {
-        puts("笔记 v0.9  ·  离线 · 单文件");
-        puts("每次保存都会自动做一次内容校验。");
-    }
-    puts("");
-
+    print_banner(session++);
     setup_seccomp();
-
     vuln();
 
     return 0;

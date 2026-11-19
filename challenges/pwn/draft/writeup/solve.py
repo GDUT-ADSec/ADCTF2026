@@ -23,7 +23,7 @@ SCRATCH = 0x404800
 
 PUTS_GOT = elf.got['puts']
 WRITE_PLT = elf.plt['write']
-MAIN = 0x4012E3
+MAIN = 0x401371
 
 PROMPT = "note> ".encode()
 DIAG = "[诊断] 超出缓冲区，校验失败，转储现场：".encode()
