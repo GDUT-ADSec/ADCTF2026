@@ -37,18 +37,13 @@ $
 
 `run_command` 自己的栈帧很小，逻辑拆成了一串小函数：
 
-```
-$ objdump -d --no-show-raw-insn bastion | sed -n '/<run_command>:/,/^$/p'
-4014d3: sub    $0x20,%rsp
-4014db: call   4011cb <print_prompt>
-4014e0: call   4011e6 <read_command>
-4014e5: lea    -0x20(%rbp),%rax
-4014ec: call   4014a9 <copy_to_stack>
-4014f1: call   401205 <save_log>
-40150c: call   401453 <dispatch>
-401512: leave
-401513: ret
+![run_command](images/02-runcommand-ghidra.png)
 
+*图 2：Ghidra 里 run_command，打印、读入、复制、日志、分发都是独立的函数*
+
+真正出事的是它调用的 `copy_to_stack`：
+
+```
 $ objdump -d --no-show-raw-insn bastion | sed -n '/<copy_to_stack>:/,/^$/p'
 4014a9: push   %rbp
 4014b9: mov    $0x30,%edx
@@ -105,9 +100,9 @@ after  ret2   rip=0x401186 rsp=0x405078
 
 `0x405068` 是 `cmd+0x28`，`0x405070` 是 `cmd+0x30`，`0x401186` 是第一个 gadget。
 
-![pivot](images/02-pivot.png)
+![pivot](images/03-pivot.png)
 
-*图 2：两次 leave，rsp 从栈跳到 0x405070*
+*图 3：两次 leave，rsp 从栈跳到 0x405070*
 
 ## 地址
 
@@ -131,9 +126,9 @@ $ ROPgadget --binary bastion | grep -E 'pop rdi|pop rsi|pop rdx|leave'
 （`strings bastion | grep /bin/sh` 是空的），还得用 `read` 写一个进去。
 写到 `cmd+0x90`：链只用到 `cmd+0x88`，后面这截空着，而且肯定可写。
 
-![gadget](images/03-gadget.png)
+![gadget](images/04-gadget.png)
 
-*图 3：gadget 和 leave; ret*
+*图 4：gadget 和 leave; ret*
 
 ## 链
 
@@ -242,6 +237,6 @@ flag{local_test_flag}
 「命令不在白名单内」是正常的：payload 不是 `whoami` 也不是 `ls`，`strncmp` 失败，
 打印完这句函数返回，迁移才接手。
 
-![getshell](images/04-getshell.png)
+![getshell](images/05-getshell.png)
 
-*图 4：迁到 cmd 之后拿到 shell*
+*图 5：迁到 cmd 之后拿到 shell*
