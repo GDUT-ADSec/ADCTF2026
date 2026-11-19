@@ -5,7 +5,7 @@ set -e
 # 栈迁移后 rsp 落在 .bss，若 system@plt 尚未绑定，_dl_runtime_resolve_xsavec
 # 会在 rsp 下方分配 xsave 区（本机 ~0x9e0 字节），bss 空间不够就直接 SIGSEGV。
 gcc -o bastion bastion.c \
-    -no-pie -fno-stack-protector -O0 -s \
+    -no-pie -fno-stack-protector -O0 \
     -fcf-protection=none -Wno-stringop-overflow \
     -Wl,-z,now
 

