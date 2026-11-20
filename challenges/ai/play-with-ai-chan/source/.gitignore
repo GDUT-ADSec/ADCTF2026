@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 sessions/
+tests/
 .pytest_cache/
 node_modules/
 *.log

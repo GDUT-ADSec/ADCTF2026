@@ -5,7 +5,7 @@ A runnable AI/Misc CTF challenge prototype: a fake AIOS terminal, a row-permuted
 > Player-facing solution: [`writeup/README.md`](../writeup/README.md)  
 > Deployment: [`deploy/README.md`](deploy/README.md)
 
-> **Status:** runtime verification passed on 2026-11-01 — `pytest` (25 passed), mock gateway,
+> **Status:** runtime verification passed on 2026-11-01 — mock gateway,
 > Playwright screenshot of the live handshake, a headless end-to-end solve with a successful
 > `submit` (`bash scripts/verify.sh`), a Docker Compose deployment (healthy container, e2e solve
 > passed against it), and real LLM replies through the OpenCode **Go** endpoint.
@@ -105,10 +105,10 @@ SESSION_ROOT=./sessions PORT=18080 \
 
 The `mock` provider is only for local smoke tests and puzzle regression. It does not provide real natural language. Production must use `AI_PROVIDER=openai` (or another configured provider) with a key.
 
-### 3. Tests and endpoint checks
+### 3. Local verification and endpoint checks
 
 ```bash
-bash scripts/verify.sh          # auto-uses .venv; pytest + mock gateway + screenshot + e2e solve
+bash scripts/verify.sh          # auto-uses .venv; mock gateway + screenshot + e2e solve
 set -a; . ./.env; set +a
 .venv/bin/python scripts/check_llm.py   # real OpenAI-compatible endpoint smoke, key masked
 ```
@@ -136,7 +136,7 @@ recovery decryption, `submit`. Set `VERIFY_E2E=0` to skip it, or run it alone:
 Players can use `scripts/solve_session.py` as a reference solver
 (`python3 solve_session.py carrier`, `python3 solve_session.py decrypt <nonce>`).
 
-The tests cover weight generation/decoding, recovery decryption, path jail, behaviour-token replay, layout validation, AI trigger/filter behaviour, trust recovery, and FastAPI/WebSocket smoke.
+The optional `tests/` suite is kept local-only and is not shipped in the repository; `verify.sh` skips it when absent.
 
 ---
 
@@ -306,13 +306,12 @@ app/                 gateway (FastAPI + PTY shell + AI adapter)
 aios-system/         read-only /opt/aios (kernel audit, trust anchor, perm X)
 deploy/              platform env.toml template + deployment runbook
 scripts/
-  verify.sh          pytest + Playwright screenshot + end-to-end solve
+  verify.sh          local smoke + Playwright screenshot + end-to-end solve
   e2e_solve.py       headless player (same public surface as the browser)
   solve_session.py   reference solver uploaded into the session
   build_avatars.py   expression sheet -> duotone portrait assets
   setup.sh, dev.sh, check_llm.py
-tests/               unit tests (49)
-teamFlagGen/         Ret2Shell checkers (uuid/leet presets, HMAC variant)
+teamFlagGen/         Ret2Shell dynamic UUID checker (aichan-uuid.rx)
 dist/                image exports for platform upload (gitignored)
 ../writeup/README.md player-facing solution
 ```
@@ -323,7 +322,7 @@ dist/                image exports for platform upload (gitignored)
 - **Dynamic flag (Ret2Shell):** the platform injects `FLAG` from the checker's `environ()`.
   Ai-Chan uses it verbatim when present (`AICHAN_FLAG` overrides for local testing) and only
   generates its own random `flag{AI0S_...}` when neither is set. See
-  `teamFlagGen/PRESETS.md` for the uuid runbook.
+  `teamFlagGen/README.md` for the UUID checker runbook.
 - The LLM call is made by the gateway, not by the PTY shell. Only the gateway needs egress.
 - If the model endpoint is down, the terminal still works and the player can continue weight analysis; AI returns a fallback message.
 - The challenge image is not hardened against a determined container escape; run it with the provided Compose restrictions and, for public events, one container per team.

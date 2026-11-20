@@ -21,7 +21,11 @@ echo "== python =="
 "$PY" --version
 
 echo "== tests =="
-"$PY" -m pytest -q
+if [ -d "$ROOT/tests" ] && [ -n "$(find "$ROOT/tests" -maxdepth 1 -name 'test_*.py' -print -quit)" ]; then
+  "$PY" -m pytest -q
+else
+  echo "tests/ not present (kept local-only); skipping pytest"
+fi
 
 echo "== mock gateway health =="
 export AI_PROVIDER=mock
