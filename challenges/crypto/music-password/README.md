@@ -6,19 +6,6 @@
 >
 > 音符之外一无所有，答案就藏在规律里。
 
-### 符号说明
-```
-♪ = 短音
-♫ = 长音
-空格 = 分组间隔
-```
-
-### 编码表
-```
-标准: ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
-自创: QWERTYUIOPASDFGHJKLZXCVBNMqwertyuiopasdfghjklzxcvbnm0123456789#@
-```
-
 ## 密文
 ```
 ♪♪♫♫♫ ♪♪♪♪♪ ♪♪♪♫♫ ♫♫♫♪♪ ♪♪♪♪♫ ♫♫♫♫♪ ♪♪♪♫♫ ♪♪♪♫♫ ♪♪♫♫♫ ♪♪♪♪♪
