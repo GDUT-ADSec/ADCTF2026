@@ -8,7 +8,7 @@ COPY . /app/
 
 RUN uv sync --frozen
 
-ENV A1CTF_FLAG="flag{INVALID_FLAG_CONTACT_ADMIN}"
+ENV A1CTF_FLAG="flag{y0u-p@553d-7#3-7357!}"
 
 EXPOSE 8000
 
