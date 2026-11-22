@@ -52,7 +52,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-|  |      | [Link](#) |     |
+| Challenge-Test-Your-Knowledge | easy | [Link](challenges/misc/Challenge-Test-Your-Knowledge) | kesazake |
 
 ### OSINT
 
