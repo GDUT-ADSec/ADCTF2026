@@ -30,16 +30,14 @@
     connectTimer: null,
     pingTimer: null,
     lastPointer: 0,
+    lastSize: null,
     ended: false,
+    solved: false,
     aiOnline: true,
     avatar: "idle",
     avatarUntil: 0,
     pendingEnter: false,
   };
-
-  function setAiState(state) {
-    document.documentElement.dataset.aios = state;
-  }
 
   function setText(id, text) {
     const el = $(id);
@@ -124,11 +122,13 @@
       try { S.fit.fit(); } catch (err) { /* ignore */ }
     }
     S.term = term;
+    syncSize();
     if (window.ResizeObserver) {
       const ro = new ResizeObserver(() => {
         if (S.fit) {
           try { S.fit.fit(); } catch (err) { /* ignore */ }
         }
+        syncSize();
       });
       ro.observe(host);
     }
@@ -136,8 +136,21 @@
       if (S.fit) {
         try { S.fit.fit(); } catch (err) { /* ignore */ }
       }
+      syncSize();
     });
     write("\x1b[38;5;51m[AIOS]\x1b[0m link established; awaiting neural handshake.\r\n");
+  }
+
+  // The PTY starts at a fixed 100x32; the browser knows the real geometry.
+  // Without this vi draws more rows than the terminal has and the screen
+  // scrolls, which shifts the whole editor.
+  function syncSize() {
+    if (!S.term || !S.ws || S.ws.readyState !== WebSocket.OPEN) return;
+    const cols = S.term.cols || 100;
+    const rows = S.term.rows || 32;
+    if (S.lastSize && S.lastSize[0] === cols && S.lastSize[1] === rows) return;
+    S.lastSize = [cols, rows];
+    send({ type: "resize", cols, rows });
   }
 
   function setConn(on, text, offline) {
@@ -186,6 +199,24 @@
     send({ type: "sync" });
   }
 
+  // Keepalive: reverse tunnels drop idle sockets, and the pong doubles as a
+  // budget tick so a reading player still sees the counter age.
+  function startHeartbeat() {
+    stopHeartbeat();
+    S.pingTimer = setInterval(() => {
+      if (S.ws && S.ws.readyState === WebSocket.OPEN) {
+        S.ws.send(JSON.stringify({ type: "ping", ts: Date.now() }));
+      }
+    }, 20000);
+  }
+
+  function stopHeartbeat() {
+    if (S.pingTimer) {
+      clearInterval(S.pingTimer);
+      S.pingTimer = null;
+    }
+  }
+
   function connect() {
     if (location.protocol === "file:") {
       demoMode("file preview: backend not running");
@@ -206,6 +237,7 @@
       setConn(true, "link up");
       send({ type: "env", env: envReport() });
       send({ type: "focus", focused: document.hasFocus(), visibility: document.visibilityState });
+      startHeartbeat();
       if (S.retryTimer) {
         clearTimeout(S.retryTimer);
         S.retryTimer = null;
@@ -219,6 +251,7 @@
     };
 
     ws.onclose = () => {
+      stopHeartbeat();
       setConn(false, "link down");
       if (!S.gotHello) {
         demoMode("backend offline; showing UI preview");
@@ -277,6 +310,7 @@
           syncAvatar();
         }
         updateStatus();
+        syncSize();
         break;
       case "session_end":
         S.ended = true;
@@ -352,6 +386,7 @@
         syncAvatar();
         break;
       case "avatar":
+        if (S.solved) break;  // the recovered face is final
         if (msg.state === "thinking") setAvatar("thinking", 30000);
         else if (msg.state === "confused") setAvatar("confused", 8000);
         else if (msg.state === "happy") setAvatar("happy", 5000);
@@ -371,6 +406,9 @@
         }
         break;
       case "pong":
+        break;
+      case "solved":
+        celebrate();
         break;
       default:
         break;
@@ -403,6 +441,8 @@
   }
 
   function syncAvatar() {
+    // Recovery is final: the warm face must survive disconnect/trust logic.
+    if (S.solved) return;
     // Transient expressions (thinking / confused / happy) win until they expire.
     if (S.avatarUntil && performance.now() < S.avatarUntil) return;
     if (S.ended || !S.aiOnline) {
@@ -414,6 +454,31 @@
       return;
     }
     setAvatar("idle");
+  }
+
+  // The researcher recovered the flag: her weights are reset, the [static] is
+  // gone and the link runs warm.  Sticky - nothing may overwrite it.
+  function celebrate() {
+    S.solved = true;
+    S.avatarUntil = 0;
+    S.demo = false;
+    const img = $("avatar");
+    if (img) {
+      if (S.avatar !== "happy") {
+        S.avatar = "happy";
+        img.src = "/static/avatars/happy.webp";
+      }
+      img.classList.remove("alert", "corrupted", "offline");
+      img.classList.add("warm");
+    }
+    const frame = $("avatar-frame");
+    if (frame) frame.classList.add("warm");
+    const tag = $("avatar-tag");
+    if (tag) {
+      tag.classList.add("warm");
+      tag.textContent = "AI-CHAN.AIC / RECOVERED";
+    }
+    setText("tty-state", "recovered");
   }
 
   function updateStatus() {
@@ -582,7 +647,13 @@
       const keyName = specials[event.key];
       return { key: keyName, text: keyName === "Enter" ? "\r" : "\b", special: true };
     }
-    if (event.key === "Tab") return null;
+    // Navigation keys are not on the virtual layout; forward their exact ANSI
+    // sequence so vi and the Python REPL can use them.
+    const ansiKeys = {
+      ArrowUp: "\x1b[A", ArrowDown: "\x1b[B", ArrowRight: "\x1b[C", ArrowLeft: "\x1b[D",
+      Home: "\x1b[H", End: "\x1b[F", Delete: "\x1b[3~", Tab: "\t",
+    };
+    if (ansiKeys[event.key]) return { key: event.key, text: ansiKeys[event.key], special: true };
     if (event.key.length !== 1) return null;
     for (const row of S.layout.rows || []) {
       for (const key of row) {
@@ -834,6 +905,12 @@
     }
     connect();
     startClock();
+    // Transient expressions must expire on their own.  Before this tick they
+    // only cleared on the next server message, so a "happy" or "thinking" face
+    // could stay on screen long after the moment had passed.
+    setInterval(() => {
+      if (!S.demo) syncAvatar();
+    }, 1000);
   }
 
   // Footer clock: always UTC+8, regardless of the visitor's timezone.

@@ -62,6 +62,59 @@ def sanitize_no_proxy() -> None:
 sanitize_no_proxy()
 
 
+def _writable(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write-probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+# /dev/shm is a tmpfs and stays writable even when the image runs with a
+# read-only root filesystem, which some platforms do.  Falling back there keeps
+# the gateway starting instead of dying at import time.
+# Never ask tempfile here: with a read-only root filesystem gettempdir()
+# itself raises FileNotFoundError.
+_FALLBACK_BASE = [Path("/dev/shm"), Path("/tmp"), Path("/var/tmp")]
+
+
+def _pick_dir(var: str, defaults: list[Path], suffix: str) -> Path:
+    """First writable candidate: the explicit env value, then ``defaults``.
+
+    Never raises: a platform with no writable filesystem at all is reported as
+    a per-session error instead of a crash loop, and ``/health`` stays up so a
+    health checker can say *why* it is failing.
+    """
+    explicit = os.getenv(var, "").strip()
+    candidates = ([Path(explicit)] if explicit else []) + defaults
+    for candidate in candidates:
+        if _writable(candidate):
+            return candidate.resolve()
+    for base in _FALLBACK_BASE:
+        candidate = base / suffix
+        if _writable(candidate):
+            return candidate.resolve()
+    return (Path("/dev/shm") / suffix).resolve()
+
+
+def _default_session_root() -> Path:
+    """Pick a writable session root (see ``_pick_dir``)."""
+    return _pick_dir("SESSION_ROOT", [Path("/srv/sessions")], "aios-sessions")
+
+
+def _default_spool_root() -> Path:
+    """Per-session gateway exports; must be writable outside the workspace."""
+    return _pick_dir("AIOS_SPOOL_ROOT", [Path("/opt/aios/spool")], "aios-spool")
+
+
+def _default_scratch_root() -> Path:
+    """TMPDIR for the player's shell and python3 (read-only images break /tmp)."""
+    return _pick_dir("AIOS_SCRATCH_ROOT", [Path("/tmp") / "aios-scratch"], "aios-scratch")
+
+
 @dataclass(frozen=True)
 class Settings:
     provider: str = field(default_factory=lambda: os.getenv("AI_PROVIDER", "openai").strip().lower())
@@ -75,7 +128,7 @@ class Settings:
     session_header: str = field(
         default_factory=lambda: os.getenv("AI_SESSION_HEADER", "x-opencode-session").strip()
     )
-    timeout: float = field(default_factory=lambda: _env_float("AI_TIMEOUT_SECONDS", 20.0))
+    timeout: float = field(default_factory=lambda: _env_float("AI_TIMEOUT_SECONDS", 45.0))
     max_tokens: int = field(default_factory=lambda: _env_int("AI_MAX_TOKENS", 1200))
     # "low" keeps reasoning-model thinking short; empty disables the field.
     reasoning_effort: str = field(
@@ -86,15 +139,20 @@ class Settings:
     delay_min: float = field(default_factory=lambda: _env_float("AI_DELAY_MIN", 2.0))
     delay_max: float = field(default_factory=lambda: _env_float("AI_DELAY_MAX", 5.0))
 
-    session_root: Path = field(
-        default_factory=lambda: Path(os.getenv("SESSION_ROOT", str(BASE_DIR / "sessions"))).resolve()
-    )
+    session_root: Path = field(default_factory=lambda: _default_session_root())
     session_ttl: int = field(default_factory=lambda: _env_int("SESSION_TTL", 1800))
     max_sessions: int = field(default_factory=lambda: _env_int("MAX_SESSIONS", 80))
     token_ttl: int = field(default_factory=lambda: _env_int("TOKEN_TTL", 30))
     entry_length: int = field(default_factory=lambda: _env_int("ENTRY_LENGTH", 12))
     challenge_every: int = field(default_factory=lambda: _env_int("CHALLENGE_EVERY", 5))
     start_budget: int = field(default_factory=lambda: _env_int("START_BUDGET", 80))
+    # Regeneration is a lockout guard, not an income stream: it is slow enough
+    # that ordinary play always spends more than it earns, and it never refills
+    # past ``budget_regen_cap``, so credits cannot be banked while idling.
+    budget_regen_seconds: int = field(
+        default_factory=lambda: _env_int("BUDGET_REGEN_SECONDS", 90)
+    )
+    budget_regen_cap: int = field(default_factory=lambda: _env_int("BUDGET_REGEN_CAP", 24))
     min_ai_interval: float = field(default_factory=lambda: _env_float("MIN_AI_INTERVAL", 4.0))
     internal_port: int = field(default_factory=lambda: _env_int("PORT", 18080))
     carrier_codecs: tuple[str, ...] = field(
@@ -112,11 +170,8 @@ class Settings:
         ).resolve()
     )
     # Writable: per-session gateway exports.  Never inside the repo.
-    spool_root: Path = field(
-        default_factory=lambda: Path(
-            os.getenv("AIOS_SPOOL_ROOT", str(BASE_DIR / ".runtime" / "spool"))
-        ).resolve()
-    )
+    spool_root: Path = field(default_factory=_default_spool_root)
+    scratch_root: Path = field(default_factory=_default_scratch_root)
     nonce_trust_floor: int = field(default_factory=lambda: _env_int("NONCE_TRUST_FLOOR", 50))
     trust_warm: int = field(default_factory=lambda: _env_int("TRUST_WARM", 70))
     trust_reserved: int = field(default_factory=lambda: _env_int("TRUST_RESERVED", 45))

@@ -5,7 +5,10 @@ import json
 import logging
 import random
 import re
+import socket
+import time
 import uuid
+from urllib.parse import urlparse
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -13,6 +16,7 @@ from typing import Any
 import httpx
 
 from .challenge import Challenge
+from . import netfallback
 from .config import Settings
 from .security import PathJailError, read_workspace_text, safe_join
 
@@ -86,6 +90,55 @@ class AIService:
         self.settings = settings
         # Used when a caller has no session id (e.g. unit tests, warm-up calls).
         self.fallback_session = str(uuid.uuid4())
+        # Whether the real endpoint answered a TCP probe.  A platform that
+        # blocks DNS or egress cannot reach it, and a dead AI channel makes the
+        # challenge unplayable, so the deterministic offline persona takes over.
+        self.llm_available = True
+        # Last provider failure, for /health?debug=1 style triage.
+        self.last_error: str | None = None
+        self.last_ok_at: float | None = None
+
+    @property
+    def mode(self) -> str:
+        """One word for /health: mock | no-key | llm | offline-fallback."""
+        if self.settings.provider == "mock":
+            return "mock"
+        if not self.settings.ai_enabled:
+            return "no-key"
+        return "llm" if self.llm_available else "offline-fallback"
+
+    def _endpoint_reachable(self) -> bool:
+        """TCP-connect to the endpoint host:port.  No request, no key used."""
+        parsed = urlparse(self.settings.base_url)
+        host = parsed.hostname
+        if not host:
+            return False
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        # A pod whose cluster DNS never answers looks like a dead endpoint even
+        # though TCP works; pin the name from a public resolver before giving up.
+        netfallback.ensure(host, log)
+        try:
+            with socket.create_connection((host, port), timeout=3):
+                log.info("LLM endpoint %s:%s reachable", host, port)
+                return True
+        except OSError as exc:
+            log.warning(
+                "LLM endpoint %s:%s unreachable (%s); falling back to the offline persona",
+                host,
+                port,
+                type(exc).__name__,
+            )
+            return False
+
+    async def probe_endpoint(self) -> bool:
+        """Decide once whether the real endpoint is usable (boot + periodic)."""
+        if self.settings.provider == "mock":
+            self.llm_available = True
+        elif not self.settings.ai_enabled:
+            self.llm_available = False
+        else:
+            self.llm_available = await asyncio.to_thread(self._endpoint_reachable)
+        return self.llm_available
 
     async def reply(
         self,
@@ -131,13 +184,17 @@ class AIService:
         await self._delay()
         if self.settings.provider == "mock":
             text = self._mock_reply(ch, normalized, raw_prompt, hint_level, trust)
+        elif self.settings.ai_enabled and not self.llm_available:
+            # Key present but the endpoint is unreachable from this network
+            # (blocked DNS or egress).  The deterministic persona keeps the
+            # challenge playable; /health reports mode=offline-fallback.
+            text = self._mock_reply(ch, normalized, raw_prompt, hint_level, trust)
+        elif not self.settings.ai_enabled:
+            text = "[Ai-Chan.aic] 认知后端未配置。请联系 AIOS 管理员检查模型端点。"
         else:
-            if not self.settings.ai_enabled:
-                text = "[Ai-Chan.aic] 认知后端未配置。请联系 AIOS 管理员检查模型端点。"
-            else:
-                text = await self._call_llm(
-                    root, ch, raw_prompt, hint_level, session_id, history, lang, trust
-                )
+            text = await self._call_llm(
+                root, ch, raw_prompt, hint_level, session_id, history, lang, trust
+            )
         text = self._lock_facts(text, ch, normalized, trust)
         text = self.filter_output(text, ch, allow_nonce=False)
         return AIResult(text, cost, sensitive, False)
@@ -310,10 +367,16 @@ class AIService:
                 log.warning(
                     "LLM returned empty content (finish_reason=%s)", choice.get("finish_reason")
                 )
+                self.last_error = f"empty-content:{choice.get('finish_reason')}"
                 return None
+            self.last_error = None
+            self.last_ok_at = time.time()
             return content
         except Exception as exc:  # noqa: BLE001 - provider errors must not leak
             log.warning("LLM call failed: %s", type(exc).__name__)
+            # Class name plus the first words of the message: enough to tell a
+            # TLS reset from a timeout without exposing anything secret.
+            self.last_error = f"{type(exc).__name__}: {str(exc)[:110]}"
             return None
 
     def _trust_band(self, trust: int) -> str:

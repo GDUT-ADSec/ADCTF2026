@@ -20,6 +20,7 @@ class BehaviorTracker:
     unfocused: int = 0
     out_of_bounds: int = 0
     paste_count: int = 0
+    rejected_keys: int = 0
     paste_bytes: int = 0
     last_ts: float = 0.0
     # rule name -> monotonic time of the last penalty.  Every rule is
@@ -70,6 +71,10 @@ class BehaviorTracker:
                     self._penalise("robotic", 8, 30.0)
             except statistics.StatisticsError:
                 pass
+
+    def note_rejected_key(self) -> None:
+        """Count keys that are not in the layout; never penalised."""
+        self.rejected_keys += 1
 
     def record_paste(self, size: int) -> None:
         """Clipboard input is allowed; it is recorded but not penalised."""
@@ -135,5 +140,6 @@ class BehaviorTracker:
             "key_count": self.key_count,
             "median_gap": round(statistics.median(self.gaps), 2) if self.gaps else None,
             "trusted_false": self.trusted_false,
+            "rejected_keys": self.rejected_keys,
             "unfocused": self.unfocused,
         }

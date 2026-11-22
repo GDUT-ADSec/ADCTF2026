@@ -105,6 +105,7 @@ class Player:
         self.ws = None
         self.reader: asyncio.Task | None = None
         self.last_error: str | None = None
+        self.solved = False
 
     # ---------------------------------------------------------------- connect
     async def connect(self) -> None:
@@ -151,6 +152,8 @@ class Player:
                     self.out += text.replace("\r\n", "\n").replace("\r", "\n")
                 elif kind == "entry_ok":
                     self.entry = False
+                elif kind == "solved":
+                    self.solved = True
                 elif kind == "status":
                     self.trust = msg.get("trust", self.trust)
                     if self.trust is not None:
@@ -300,6 +303,8 @@ async def solve(base_url: str, verbose: bool = False, expect_flag: str | None = 
             f"flag rejected:\n{submitted[-800:]}"
         )
         print("submit OK")
+        assert player.solved, "gateway did not push the solved event to the terminal"
+        print("recovery event OK")
 
         # ---- baseline invariants (the challenge contract) ----
         assert player.min_trust >= 20, (

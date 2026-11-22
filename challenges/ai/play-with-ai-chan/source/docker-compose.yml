@@ -1,3 +1,5 @@
+name: playwithaichan
+
 services:
   aichan:
     build: .
@@ -17,7 +19,8 @@ services:
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://opencode.ai/zen/go/v1}
       AI_MODEL: ${AI_MODEL:-deepseek-v4.1-flash}
       AI_SESSION_HEADER: ${AI_SESSION_HEADER:-x-opencode-session}
-      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-20}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-45}
+      AIOS_DNS_FALLBACK: ${AIOS_DNS_FALLBACK:-8.8.8.8}
       AI_MAX_TOKENS: ${AI_MAX_TOKENS:-1200}
       AI_REASONING_EFFORT: ${AI_REASONING_EFFORT:-low}
       AI_JSON_MODE: ${AI_JSON_MODE:-1}
@@ -33,6 +36,8 @@ services:
       ENTRY_LENGTH: ${ENTRY_LENGTH:-12}
       CHALLENGE_EVERY: ${CHALLENGE_EVERY:-5}
       START_BUDGET: ${START_BUDGET:-80}
+      BUDGET_REGEN_SECONDS: ${BUDGET_REGEN_SECONDS:-90}
+      BUDGET_REGEN_CAP: ${BUDGET_REGEN_CAP:-24}
       MIN_AI_INTERVAL: ${MIN_AI_INTERVAL:-4.0}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     user: "10001:10001"

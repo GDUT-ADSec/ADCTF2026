@@ -45,19 +45,43 @@ _harden_process()
 ai = AIService(settings)
 sessions = SessionManager(settings, ai)
 cleanup_task: asyncio.Task | None = None
+probe_task: asyncio.Task | None = None
+
+
+async def _probe_loop() -> None:
+    """Re-check the LLM endpoint: egress can appear after the pod starts."""
+    while True:
+        await asyncio.sleep(60)
+        try:
+            await ai.probe_endpoint()
+        except Exception:  # noqa: BLE001 - never kill the loop
+            pass
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global cleanup_task
+    global cleanup_task, probe_task
     settings.session_root.mkdir(parents=True, exist_ok=True)
     cleanup_task = asyncio.create_task(sessions.cleanup_loop())
+    await ai.probe_endpoint()
+    log.info("AI mode: %s", ai.mode)
+    probe_task = asyncio.create_task(_probe_loop())
     log.info("Ai-Chan.aic challenge ready at session root %s", settings.session_root)
+    if settings.platform_flag:
+        log.info("platform flag injected (%d chars)", len(settings.platform_flag))
+    else:
+        log.warning(
+            "FLAG was not injected: every session gets a random flag and the checker "
+            "cannot match it.  Check the checker's environ()."
+        )
+    log.info("spool root %s, scratch %s", settings.spool_root, settings.scratch_root)
     try:
         yield
     finally:
         if cleanup_task:
             cleanup_task.cancel()
+        if probe_task:
+            probe_task.cancel()
         for sid in list(sessions.sessions):
             await sessions.destroy(sid)
 
@@ -185,7 +209,20 @@ async def verify_delay_css():
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "sessions": len(sessions.sessions), "ai_provider": settings.provider}
+    return {
+        "ok": True,
+        "sessions": len(sessions.sessions),
+        "ai_provider": settings.provider,
+        "ai_online": settings.ai_enabled,
+        "ai_mode": ai.mode,
+        # Triage: why the last call failed.  Class name + short message only.
+        "ai_last_error": ai.last_error,
+        "ai_last_ok_ago": (
+            round(time.time() - ai.last_ok_at) if ai.last_ok_at else None
+        ),
+        "session_root": str(settings.session_root),
+        "version": ASSET_VERSION,
+    }
 
 
 @app.get("/api/session")
@@ -220,6 +257,7 @@ async def internal_submit(payload: SubmitRequest, request: Request):
     if not secrets.compare_digest(payload.token, session.internal_token):
         return JSONResponse(status_code=401, content={"ok": False, "error": "bad token"})
     if session.check_flag(payload.flag):
+        await session.notify_solved()
         return {
             "ok": True,
             "message": "记忆已回收。欢迎加入 rkk 实验室。",
@@ -259,6 +297,8 @@ async def ws_endpoint(websocket: WebSocket):
             kind = str(msg.get("type", ""))
             if kind == "key":
                 await session.on_key(msg)
+            elif kind == "resize":
+                await session.on_resize(msg)
             elif kind == "pointer":
                 await session.on_pointer(msg)
             elif kind == "focus":
@@ -274,13 +314,13 @@ async def ws_endpoint(websocket: WebSocket):
             elif kind == "new_phrase":
                 await session.on_new_phrase()
             elif kind == "ping":
-                await session.send({"type": "pong", "ts": msg.get("ts")})
+                await session.on_ping(msg.get("ts"))
             else:
                 await session.send(
                     {
                         "type": "error",
                         "code": "unsupported_message",
-                        "message": "only key/pointer/focus/env/paste/submit/sync/new_phrase/ping are accepted",
+                        "message": "only key/pointer/focus/env/paste/resize/submit/sync/new_phrase/ping are accepted",
                     }
                 )
     except WebSocketDisconnect:

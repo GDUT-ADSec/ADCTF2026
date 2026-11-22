@@ -3,16 +3,17 @@
 ## 1. 构建与推送
 
 ```bash
-docker build -t aichan:2026-11-04 .
-docker tag  aichan:2026-11-04 registry.example.com/ctf/aichan:2026-11-04
-docker push registry.example.com/ctf/aichan:2026-11-04
-docker inspect --format='{{index .RepoDigests 0}}' registry.example.com/ctf/aichan:2026-11-04
+docker build -t aichan:2026-11-09 .
+docker tag  aichan:2026-11-09 registry.example.com/ctf/aichan:2026-11-09
+docker push registry.example.com/ctf/aichan:2026-11-09
+docker inspect --format='{{index .RepoDigests 0}}' registry.example.com/ctf/aichan:2026-11-09
 ```
 
 将输出的 `repo@sha256:...` 作为 `deploy/env.toml` 中的 `tag`，不要使用可变 tag。
 
 镜像内已经设好：`SESSION_ROOT=/srv/sessions`、`PORT=18080`、`AIOS_SYSTEM_ROOT=/opt/aios`。
-不需要挂载卷，不需要 compose 的那套 `read_only` / tmpfs（k8s 默认可写）。
+镜像支持只读根文件系统，并带有 `HEALTHCHECK`；compose 已启用 `read_only` + tmpfs，
+平台只读部署时 session/spool/scratch 会自动回退到 `/dev/shm`、`/tmp`、`/var/tmp`。
 
 ## 2. env.toml
 
@@ -51,7 +52,7 @@ python scripts/make_checker.py     # 读 .env，生成 deploy/checker/aichan-uui
 ```bash
 docker run -d --name aichan -p 18080:18080 \
   -e AICHAN_FLAG='flag{...}' \
-  -e OPENAI_API_KEY=... aichan:2026-11-04
+  -e OPENAI_API_KEY=... aichan:2026-11-09
 curl -s http://127.0.0.1:18080/health
 ```
 

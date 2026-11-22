@@ -15,6 +15,11 @@ import urllib.request
 from pathlib import Path
 
 
+try:  # line editing (arrow keys, history) at the shell prompt
+    import readline  # noqa: F401
+except ImportError:  # pragma: no cover - minimal images
+    readline = None
+
 ROOT = Path(os.environ.get("AICHAN_ROOT", ".")).resolve()
 SID = os.environ.get("AICHAN_SID", "")
 TOKEN = os.environ.get("AICHAN_TOKEN", "")
@@ -30,6 +35,7 @@ CWD = ROOT
 C_CYAN = "\033[38;5;51m"
 C_DIM = "\033[38;5;244m"
 C_AMBER = "\033[38;5;214m"
+C_GOLD = "\033[38;5;220m"
 C_RED = "\033[38;5;203m"
 C_GREEN = "\033[38;5;120m"
 C_RESET = "\033[0m"
@@ -689,7 +695,7 @@ def vi_edit(path: Path) -> None:
     out = sys.stdout
     try:
         termios.tcsetattr(fd, termios.TCSADRAIN, new)
-        out.write("\x1b[?1049h\x1b[?25l")
+        out.write("\x1b[?1049h")
         out.flush()
         while editor.running:
             editor.draw(out)
@@ -711,6 +717,34 @@ def cmd_vi(args: list[str]) -> None:
     vi_edit(path)
 
 
+def _tty_snapshot():
+    """Remember the terminal state before handing the tty to a child."""
+    try:
+        return termios.tcgetattr(0)
+    except (termios.error, OSError, ValueError):
+        return None
+
+
+def _tty_restore(saved=None, fd=0) -> None:
+    """Put the tty back into a usable line-editing state.
+
+    A REPL that is killed by the timeout - or that crashes - leaves the tty in
+    raw mode, so the shell keeps accepting input without echoing it (looks like
+    a password prompt).  Restoring the snapshot, or failing that the sane
+    defaults, fixes both cases.
+    """
+    try:
+        if saved is not None:
+            termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+            return
+        attrs = termios.tcgetattr(fd)
+        attrs[3] |= termios.ECHO | termios.ICANON | termios.ISIG
+        attrs[1] |= termios.OPOST
+        termios.tcsetattr(fd, termios.TCSADRAIN, attrs)
+    except (termios.error, OSError, ValueError):
+        pass
+
+
 def cmd_python3(args: list[str]) -> None:
     env = {
         "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
@@ -725,6 +759,8 @@ def cmd_python3(args: list[str]) -> None:
         "AICHAN_ROOT": str(ROOT),
         "AICHAN_ASK_URL": ASK_URL,
         "AICHAN_SUBMIT_URL": SUBMIT_URL,
+        "TMPDIR": os.environ.get("AICHAN_TMPDIR", "/tmp"),
+        "TEMP": os.environ.get("AICHAN_TMPDIR", "/tmp"),
     }
 
     def _limits() -> None:
@@ -735,11 +771,19 @@ def cmd_python3(args: list[str]) -> None:
         except (ValueError, OSError):
             pass
 
-    cmd = [sys.executable, "-I", *args]
+    # -I also disables readline's line editing (arrow keys stop working in the
+    # REPL).  -E -s -P keeps the same isolation (no PYTHON* env, no user site,
+    # no cwd on sys.path) without breaking the line editor.
+    cmd = [sys.executable, "-E", "-s", "-P", *args]
+    saved = _tty_snapshot()
     try:
         subprocess.run(cmd, cwd=str(CWD), env=env, preexec_fn=_limits, timeout=180)
     except subprocess.TimeoutExpired:
         print(f"{C_RED}python3: timeout{C_RESET}")
+    finally:
+        # The REPL may have died in raw mode (timeout kill, crash, or just an
+        # unflushed tcsetattr).  Never inherit that: no echo looks like a bug.
+        _tty_restore(saved)
 
 
 def cmd_ask(args: list[str]) -> None:
@@ -797,7 +841,14 @@ def cmd_submit(args: list[str]) -> None:
     flag = " ".join(args).strip()
     status, data = post_json(SUBMIT_URL, {"sid": SID, "token": TOKEN, "flag": flag})
     if data.get("ok"):
-        print(f"{C_GREEN}{data.get('message', 'accepted')}{C_RESET}")
+        line = "─" * 46
+        print()
+        print(f"{C_GOLD}{line}{C_RESET}")
+        print(f"{C_GOLD}{C_BOLD}  MEMORY RECOVERED{C_RESET}")
+        print(f"{C_GOLD}{data.get('message', 'accepted')}{C_RESET}")
+        print(f"{C_GOLD}{line}{C_RESET}")
+        print(f"{C_DIM}权重已复位，[static] 消失。Ai-Chan.aic 记得昨晚发生了什么。{C_RESET}")
+        print()
     else:
         print(f"{C_RED}{data.get('error', 'rejected')}{C_RESET}")
 
@@ -852,6 +903,9 @@ def dispatch(line: str) -> None:
 def main() -> None:
     print_banner()
     while True:
+        # Belt and braces: whatever a previous command did to the tty, the
+        # prompt must echo.
+        _tty_restore()
         try:
             line = input(prompt())
         except EOFError:

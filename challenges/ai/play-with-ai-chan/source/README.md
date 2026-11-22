@@ -37,14 +37,14 @@ docker build -t aichan:2026-11-04 .
 
 ## What is implemented
 
-- **Web terminal**: xterm.js (CDN + fallback), WebSocket, Python PTY, restricted shell.
+- **Web terminal**: xterm.js (CDN + fallback), WebSocket, browser-sized Python PTY, readline editing, tty restore after `python3`, restricted shell.
 - **Virtual keyboard**: server-generated row permutations, physical-key highlighting, click coordinates validated server-side.
 - **Human checks**: inter-key timing, pointer samples, focus/visibility, `isTrusted`, headless signals, trust score, one-tap challenge every 5 AI calls. (Per-key input tickets were removed: paste made them pointless.)
-- **AI agent**: OpenAI-compatible chat API, JSON/tool-call loop, read-only tool whitelist, prompt-injection filters, output redaction, 2–5s delay, per-session budget.
+- **AI agent**: OpenAI-compatible chat API, JSON/tool-call loop, read-only tool whitelist, prompt-injection filters, output redaction, 2–5s delay, per-session budget. Endpoint probing, public-DNS fallback and an offline persona keep the puzzle playable when the gateway cannot reach the model.
 - **Verifiable hallucination**: the AI gets a poisoned diagnostic card (decoy layer + decoy trigger); the true carrier is in `weights.bin`.
 - **Weight puzzle**: AICW v1 float32 tensors, two outlier rows, QM8 carrier with `b64`/`xor` codec, decoy row, SHA-256 trigger check in logs.
 - **Recovery**: flag encrypted in `model/recovery.aic`; needs `key_seed` from weights + `unlock_nonce` from the AI trigger response. Plaintext flag is **not** in the container.
-- **Docker**: non-root, read-only rootfs, tmpfs session workspaces, cap drop, no-new-privileges, resource limits.
+- **Docker**: non-root, read-only rootfs, tmpfs session workspaces, writable-directory fallback for read-only platforms, healthcheck, cap drop, no-new-privileges, resource limits.
 
 ---
 
@@ -190,7 +190,7 @@ depend on it.
 | initial trust | **90** | `app/humancheck.py::BehaviorTracker.trust` |
 | AI gate | `ask` is refused while `trust < 20` (tap challenge is offered instead) | `app/sessions.py::Session.ask` |
 | trust recovery | tap challenge `+25` (120 s grace window), passive `+1/min` | `app/sessions.py`, `cleanup_loop` |
-| AI budget | 80 credits, `+1` per 30 s, one `ask` costs 1-3 | `app/sessions.py::_refill_budget` |
+| AI budget | 80 credits, `+1` per 90 s capped at 24, one `ask` costs 1-3 | `app/sessions.py::_refill_budget` |
 | rate limit | one `ask` per 4 s | `MIN_AI_INTERVAL` |
 
 Trust penalties are **rate limited**, so a burst of odd keystrokes cannot drain
@@ -243,6 +243,7 @@ is always reachable — low trust costs time, it is not a dead end.
 | `HAPPY` | handshake accepted (4 s) | full colour |
 | `ALERT` | `trust < 40` | colour, red-shifted tint |
 | `CORRUPTED` | the player pushes back with evidence (9 s) | colour, harder contrast |
+| `RECOVERED` | correct `submit` | warm amber frame; stays until session end |
 | `LINK LOST` | AI offline / `session_end` | **grayscale (the only black-and-white state)** |
 
 ### Flag generation
@@ -324,7 +325,11 @@ dist/                image exports for platform upload (gitignored)
   generates its own random `flag{AI0S_...}` when neither is set. See
   `teamFlagGen/README.md` for the UUID checker runbook.
 - The LLM call is made by the gateway, not by the PTY shell. Only the gateway needs egress.
-- If the model endpoint is down, the terminal still works and the player can continue weight analysis; AI returns a fallback message.
+- If the model endpoint is unreachable, the gateway switches to the deterministic offline
+  persona and keeps the challenge solvable; `/health` reports `ai_mode`, `ai_last_error`
+  and `ai_last_ok_ago`. `AIOS_DNS_FALLBACK` defaults to `8.8.8.8` when the pod resolver fails.
+- On a read-only rootfs the image falls back to `/dev/shm`, `/tmp` or `/var/tmp` for
+  session, spool and scratch directories. A missing `FLAG` is logged as a warning.
 - The challenge image is not hardened against a determined container escape; run it with the provided Compose restrictions and, for public events, one container per team.
 
 ---

@@ -20,7 +20,8 @@ COPY aios-system /opt/aios
 ENV AIOS_SYSTEM_ROOT=/opt/aios \
     AIOS_SPOOL_ROOT=/opt/aios/spool \
     SESSION_ROOT=/srv/sessions \
-    PORT=18080
+    PORT=18080 \
+    AI_TIMEOUT_SECONDS=45
 RUN mkdir -p /srv/sessions /opt/aios/perm-x /opt/aios/spool \
     && chown -R aichan:aichan /app /srv/sessions /opt/aios/perm-x /opt/aios/spool \
     && chmod -R a+rX /app /opt/aios \
@@ -29,4 +30,9 @@ RUN mkdir -p /srv/sessions /opt/aios/perm-x /opt/aios/spool \
 USER 10001:10001
 EXPOSE 18080
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080", "--proxy-headers"]
+# Readiness the platform can gate on, instead of racing the tunnel.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+    CMD python3 -c 'import os,urllib.request; urllib.request.urlopen("http://127.0.0.1:%s/health" % os.getenv("PORT","18080"), timeout=3)'
+
+# Honour PORT when the platform injects one; default stays 18080.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-18080} --proxy-headers --no-server-header"]

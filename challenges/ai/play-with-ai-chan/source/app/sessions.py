@@ -72,6 +72,7 @@ class Session:
         self.pending_challenge: dict[str, Any] | None = None
         self.tap_ok_until = 0.0
         self.traffic_copied = False
+        self.pty_size = (32, 100)
         self.hint_level = 0
         self.last_token: str | None = None
         # Set once the shell exits; the page must then start a new session.
@@ -186,8 +187,12 @@ class Session:
         # Esc and Ctrl+<letter> are not on the virtual layout but the editor and
         # the Python REPL need them.  Only the exact control byte is accepted.
         if not _is_control_key(key, text) and not self.layout.validate_text(key, text):
-            await self.send({"type": "error", "code": "bad_key", "message": "key not in layout"})
-            self.behavior.lose_trust(10)
+            # Silently drop: the browser only ever sends keys from the rendered
+            # layout (plus the control keys above), so anything else comes from
+            # a hand-written client.  Dropping it changes nothing for a player,
+            # while a trust penalty would punish IME/dead keys on unusual
+            # keyboards.  It is counted for diagnostics only.
+            self.behavior.note_rejected_key()
             return
 
         bad_click = False
@@ -220,7 +225,9 @@ class Session:
         await self._write_pty(text)
         if self.behavior.key_count % 10 == 0:
             await self.send_behavior_token()
-        if self.behavior.key_count % 25 == 0:
+        # The budget lives server-side; publish it as soon as the trickle moves
+        # it, so the counter never looks frozen at its old value.
+        if self._refill_budget(time.time()) or self.behavior.key_count % 25 == 0:
             await self.send_status()
 
     async def _entry_key(self, key: str, text: str) -> None:
@@ -316,6 +323,23 @@ class Session:
         self.behavior.record_paste(len(data))
         await self._write_pty(data)
 
+    async def on_resize(self, msg: dict[str, Any]) -> None:
+        """Resize the PTY to the browser's real terminal geometry."""
+        try:
+            cols = max(20, min(400, int(msg.get("cols", 100))))
+            rows = max(6, min(200, int(msg.get("rows", 32))))
+        except (TypeError, ValueError):
+            return
+        self.pty_size = (rows, cols)
+        if self.pty_master is None:
+            return
+        try:
+            fcntl.ioctl(
+                self.pty_master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0)
+            )
+        except OSError:
+            pass
+
     async def on_pointer(self, msg: dict[str, Any]) -> None:
         try:
             self.behavior.record_pointer(float(msg.get("x", 0)), float(msg.get("y", 0)), float(msg.get("ts", 0)))
@@ -341,6 +365,18 @@ class Session:
         # mint a fresh one once the terminal is active.
         if not self.entry_pending:
             await self.send_behavior_token()
+
+    async def on_ping(self, ts: Any = None) -> None:
+        """Keepalive: also the cheapest place to age the budget.
+
+        The client pings every 20 s, so a player who only reads and thinks
+        still sees the counter age and the trust badge recover, instead of a
+        status bar frozen at whatever the last question left behind.
+        """
+        self._refill_budget(time.time())
+        self.last_seen = time.time()
+        await self.send({"type": "pong", "ts": ts})
+        await self.send_status()
 
     async def on_new_phrase(self) -> None:
         """Regenerate the entry phrase ("REQUEST NEW PHRASE" on the overlay)."""
@@ -375,8 +411,9 @@ class Session:
         self.pty_proc = None
         master, slave = pty.openpty()
         try:
-            # A sane default window: vi renders full-screen against this size.
-            fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 100, 0, 0))
+            # Default until the browser reports its real geometry.
+            rows, cols = self.pty_size
+            fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
         except OSError:
             pass
         env = {
@@ -392,6 +429,10 @@ class Session:
             "AICHAN_ROOT": str(self.root),
             "AICHAN_ASK_URL": self.settings.ask_url,
             "AICHAN_SUBMIT_URL": self.settings.submit_url,
+            # A read-only image leaves /tmp unwritable; player processes get a
+            # scratch directory that always exists.
+            "TMPDIR": str(self.settings.scratch_root),
+            "AICHAN_TMPDIR": str(self.settings.scratch_root),
             # Drives the online/offline banner variant in the shell.
             "AICHAN_AI_ONLINE": "1" if self.settings.ai_enabled else "0",
         }
@@ -531,7 +572,9 @@ class Session:
             session_id=self.sid,
             history=list(self.ai_history),
             lang=self.lang,
-            trust=self.behavior.trust,
+            # Once the memory is recovered she is herself again: warm tone, no
+            # [static].  The nonce gate below still uses the real trust score.
+            trust=100 if self.solved else self.behavior.trust,
         )
         # Low trust withholds the nonce: same answer shape, but the key
         # material is replaced and a verification challenge is started.  The
@@ -581,15 +624,27 @@ class Session:
             "trigger_used": result.trigger_used,
         }
 
-    def _refill_budget(self, now: float) -> None:
-        # One credit per 30 seconds, capped at the initial budget.  This keeps
-        # a stuck player from being permanently locked out of the AI channel.
+    def _refill_budget(self, now: float) -> bool:
+        """Slow trickle that only exists to prevent a permanent lockout.
+
+        One credit per ``budget_regen_seconds``, and never above
+        ``budget_regen_cap``: a question costs 2-8, a normal player takes
+        30-90 s between questions, so spending always outruns income and the
+        counter keeps moving down.  Returns True when the value changed.
+        """
+        step = max(1, self.settings.budget_regen_seconds)
         elapsed = now - self.last_budget_tick
-        if elapsed < 30:
-            return
-        ticks = int(elapsed // 30)
-        self.budget = min(self.settings.start_budget, self.budget + ticks)
-        self.last_budget_tick += ticks * 30
+        if elapsed < step:
+            return False
+        ticks = int(elapsed // step)
+        # Advance the clock even when the balance is already above the reserve,
+        # otherwise a long pause would bank credits for later.
+        self.last_budget_tick += ticks * step
+        cap = min(self.settings.budget_regen_cap, self.settings.start_budget)
+        if self.budget >= cap:
+            return False
+        self.budget = min(cap, self.budget + ticks)
+        return True
 
     def _append_audit(self, prompt: str, result: Any) -> None:
         try:
@@ -660,6 +715,16 @@ class Session:
             self.solved = True
         return ok
 
+    async def notify_solved(self) -> None:
+        """Tell the client the researcher won.
+
+        The terminal prints the flag banner itself; this only drives the
+        avatar, which switches to the recovered face for the rest of the
+        session (warm tone, no [static]).
+        """
+        await self.send({"type": "solved"})
+        await self.send_status()
+
     # ------------------------------------------------------------------ lifecycle
     async def cleanup(self) -> None:
         if self.pty_proc is not None and self.pty_proc.poll() is None:
@@ -719,8 +784,24 @@ def nonce_withheld(trust: int, tap_ok_until: float, now: float, floor: int) -> b
 PROTOCOL = 3
 
 
+# Arrow keys and friends are not on the virtual layout either; they are sent
+# with their exact ANSI sequence so vi and the Python REPL can use them.
+_ANSI_KEYS = {
+    "ArrowUp": "\x1b[A",
+    "ArrowDown": "\x1b[B",
+    "ArrowRight": "\x1b[C",
+    "ArrowLeft": "\x1b[D",
+    "Home": "\x1b[H",
+    "End": "\x1b[F",
+    "Delete": "\x1b[3~",
+    "Tab": "\t",
+}
+
+
 def _is_control_key(key: str, text: str) -> bool:
-    """Accept Esc / Ctrl+<letter> only with their exact control byte."""
+    """Accept Esc / Ctrl+<letter> / ANSI navigation keys with their exact bytes."""
+    if key in _ANSI_KEYS:
+        return text == _ANSI_KEYS[key]
     if key == "Escape":
         return text == "\x1b"
     if key.startswith("Ctrl-") and len(key) == 6:

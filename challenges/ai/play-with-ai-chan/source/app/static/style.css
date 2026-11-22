@@ -438,6 +438,21 @@ body::before {
   filter: grayscale(1) contrast(1.12) brightness(.75);
   opacity: .9;
 }
+/* Memory recovered: the cold cyan holo gives way to warm amber. */
+.avatar.warm {
+  filter: saturate(1.12) contrast(1.02) brightness(1.07) sepia(.34) hue-rotate(-14deg)
+          drop-shadow(0 0 7px rgba(255, 190, 110, .38));
+}
+.avatar-frame.warm {
+  border-color: rgba(255, 196, 112, .5);
+  box-shadow: 0 0 18px rgba(255, 184, 92, .22);
+}
+.avatar-frame.warm::after {
+  background:
+    linear-gradient(180deg, rgba(56, 36, 12, .10), rgba(56, 36, 12, .04) 35%, rgba(22, 13, 4, .26)),
+    repeating-linear-gradient(180deg, rgba(32, 20, 8, .16) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 22px rgba(40, 22, 0, .7);
+}
 .avatar-tag {
   position: absolute;
   bottom: 0;
@@ -447,6 +462,10 @@ body::before {
   letter-spacing: .18em;
   color: #3f5a5e;
   white-space: nowrap;
+}
+.avatar-tag.warm {
+  color: #d8a95e;
+  text-shadow: 0 0 8px rgba(255, 190, 110, .35);
 }
 
 footer {
