@@ -76,3 +76,7 @@ print(base64.b64decode(b64).decode())
 ZmxhZ3tZMHVfSDR2M19NNHN0M3IzZF9CMHRoX00wcnMzXzRuZF9CNHNlNjRfRW5jMGRpbmdfVDNjaG4xcXUzc30=
 flag{Y0u_H4v3_M4st3r3d_B0th_M0rs3_4nd_B4se64_Enc0ding_T3chn1qu3s}
 ```
+
+最后再把这串 Base64 丢进 CyberChef 里交叉验证一下，同样解出了 flag：
+
+![CyberChef From Base64 解码出 flag](cyberchef-decode.png)
