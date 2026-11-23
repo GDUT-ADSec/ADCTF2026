@@ -2,13 +2,13 @@
 
 **This is an interactive problem.**
 
-You are given an undirected tree with $n$ vertices numbered from $1$ to $n$. The degree of each vertex is at most $3$. The interactor has chosen a hidden vertex $r$.
+You are given an undirected tree with $n$ vertices numbered from $1$ to $n$. The degree of each vertex is at most $3$. The interactor has chosen a hidden vertex $s$.
 
-In each query, you can specify two vertices $u$ and $v$. The interactor responds with the vertex on the path $u \leadsto v$ that is closest to $r$.
+In each query, you can specify two vertices $u$ and $v$. The interactor responds with the vertex on the path $u \leadsto v$ that is closest to $s$.
 
-Your task is to determine $r$ using at most $\lceil \log_3 n \rceil$ queries.
+Your task is to determine $s$ using at most $\lceil \log_3 n \rceil$ queries.
 
-The interactor is non-adaptive. The hidden vertex $r$ is fixed in advance for each test case and does not change during the interaction.
+The interactor is non-adaptive. The hidden vertex $s$ is fixed in advance for each test case and does not change during the interaction.
 
 ## Input
 
@@ -30,7 +30,7 @@ To make a query, output a line in the following format:
 
 Here, $1 \le u, v \le n$ are the endpoints of the path you wish to query.
 
-The interactor responds with an integer $p$ ($1 \le p \le n$), representing the vertex on the path closest to $r$.
+The interactor responds with an integer $p$ ($1 \le p \le n$), representing the vertex on the path closest to $s$.
 
 To submit your guess for the hidden vertex, output a line in the following format:
 
