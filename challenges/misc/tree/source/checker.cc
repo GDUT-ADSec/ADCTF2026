@@ -36,6 +36,20 @@ int lca(int u, int v, const std::vector<int>& dep, const std::vector<std::vector
     return up[0][u];
 }
 
+int print_flag() {
+    const char* flag = std::getenv("FLAG");
+    if (flag == nullptr || flag[0] == 0) {
+        std::cerr << "FLAG is not configured\n";
+        return 2;
+    }
+    std::cout << flag << '\n' << std::flush;
+    if (!std::cout) {
+        std::cerr << "failed to write FLAG\n";
+        return 2;
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
@@ -146,4 +160,6 @@ int main(int argc, char** argv) {
             } else return WA("invalid command");
         }
     }
+
+    return print_flag();
 }
