@@ -2,37 +2,50 @@
 
 **This is an interactive problem.**
 
-You are given an undirected tree with $n$ vertices numbered from $1$ to $n$. Each vertex has degree at most $3$. The interactor has already chosen a hidden vertex $r$.
+You are given an undirected tree with $n$ vertices numbered from $1$ to $n$. The degree of each vertex is at most $3$. The interactor has chosen a hidden vertex $r$.
 
-In each query, you may specify two vertices $u, v$. The interactor will return the vertex on the path $u\leadsto v$ that is closest to $r$.
+In each query, you can specify two vertices $u$ and $v$. The interactor responds with the vertex on the path $u \leadsto v$ that is closest to $r$.
 
-You must find $r$ using at most $\lceil\log_3 n\rceil$ queries.
+Your task is to determine $r$ using at most $\lceil \log_3 n \rceil$ queries.
 
-The interactor is non-adaptive. The answer for each test case is fixed in advance and does not change during the interaction.
+The interactor is non-adaptive. The hidden vertex $r$ is fixed in advance for each test case and does not change during the interaction.
 
 ## Input
 
-This problem uses remote interaction. You must connect to the host and port provided by the contest platform to communicate with the interactor over TCP. You can write a client program or connect manually using the following command.
+This problem uses remote interaction. You must connect to the host and port provided by the contest platform to communicate with the interactor over TCP. You may write a client program or connect manually using the following command:
 
 ```sh
 nc <HOST> <PORT>
 ```
 
-Once the connection is established, the interactor first sends a line containing an integer $T$, the number of test cases. The interaction then proceeds through $T$ test cases.
+After the connection is established, the interactor first outputs a line containing an integer $T$, the number of test cases. The interaction then proceeds through $T$ test cases.
 
-At the start of each test case, the interactor sends a line containing an integer $n$, followed by $n-1$ lines. Each of these lines contains two integers $a_i, b_i$ representing an edge of the tree.
+At the beginning of each test case, the interactor outputs a line containing an integer $n$, followed by $n-1$ lines, each containing two integers $a_i$ and $b_i$, representing an edge of the tree.
 
 ## Interaction Protocol
 
-To make a query, output a line `? u v` ($1 \le u, v \le n$), where `u` and `v` are the endpoints of the path you want to query.  
-The interactor then sends an integer $p$ ($1 \le p \le n$) in response to your query.  
+To make a query, output a line in the following format:
 
-To guess the hidden vertex, output a line `! r` ($1 \le r \le n$), where `r` is your guess for the hidden vertex.  
-The interactor then sends an integer $a$ ($a \in \{-1, 1\}$) indicating whether your guess is correct. If $a=-1$, your guess is incorrect and your client must exit immediately. If $a=1$, your guess is correct and you should immediately start processing the next test case. If there are no more test cases, your client should exit.  
+`? u v`
 
-If your client reads `-1` at any time or encounters end of input while waiting for data from the interactor, it must exit immediately.
+Here, $1 \le u, v \le n$ are the endpoints of the path you wish to query.
 
-Queries are counted separately for each test case. Guessing the hidden vertex does not count as a query.
+The interactor responds with an integer $p$ ($1 \le p \le n$), representing the vertex on the path closest to $r$.
+
+To submit your guess for the hidden vertex, output a line in the following format:
+
+`! r`
+
+Here, $1 \le r \le n$ is your guess for the hidden vertex.
+
+The interactor responds with an integer $a$ ($a \in \{-1, 1\}$) indicating whether your guess is correct.
+
+- If $a = -1$, your guess is incorrect, and you must terminate your program immediately.
+- If $a = 1$, your guess is correct, and you should proceed to the next test case. If this was the last test case, the interactor will output the **flag** on the next line, after which your program should terminate.
+
+If you receive `-1` at any point or encounter end-of-file while waiting for a response from the interactor, you must terminate your program immediately.
+
+The query limit applies separately to each test case. Submitting a guess does not count as a query.
 
 ## Constraints
 
