@@ -34,9 +34,9 @@ The interactor responds with an integer $p$ ($1 \le p \le n$), representing the 
 
 To submit your guess for the hidden vertex, output a line in the following format:
 
-`! r`
+`! s`
 
-Here, $1 \le r \le n$ is your guess for the hidden vertex.
+Here, $1 \le s \le n$ is your guess for the hidden vertex.
 
 The interactor responds with an integer $a$ ($a \in \{-1, 1\}$) indicating whether your guess is correct.
 
