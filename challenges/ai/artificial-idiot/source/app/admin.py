@@ -79,9 +79,14 @@ def create_admin_app(settings: Settings, db: DB) -> Flask:
 
     def client_ip() -> str:
         if settings.trust_proxy:
+            # Cloudflare 会覆写 CF-Connecting-IP，客户端伪造不了；
+            # X-Forwarded-For 是追加的，最左项可被客户端注入，只作兜底。
+            cf = (request.headers.get("CF-Connecting-IP") or "").strip()
+            if cf:
+                return cf[:64]
             xff = request.headers.get("X-Forwarded-For", "")
             if xff:
-                return xff.split(",")[0].strip()[:64]
+                return xff.split(",")[-1].strip()[:64]
         return (request.remote_addr or "")[:64]
 
     def client_ua() -> str:
