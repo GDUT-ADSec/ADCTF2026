@@ -1,6 +1,6 @@
 from pwn import *
 
-io = remote("127.0.0.1", 1337)
+io = remote("134.175.144.66", 31279)
 
 # context.log_level = "debug"
 
@@ -66,8 +66,9 @@ io.sendline(ops.encode())
 try:
     while io.recvuntil("效果拔群！\n".encode()):
         requirement = io.recvuntil(b"Operations: ", timeout=2).decode().strip()
+        ops = solve(requirement)
         print(f"{requirement} => {ops}")
-        io.sendline(solve(requirement).encode())
+        io.sendline(ops.encode())
 except Exception as e:
     data = io.recvall()
     print(data.decode())

@@ -260,12 +260,14 @@ io.sendline(ops.encode())
 try:
     while io.recvuntil("效果拔群！\n".encode()):
         requirement = io.recvuntil(b"Operations: ", timeout=2).decode().strip()
+        ops = solve(requirement)
         print(f"{requirement} => {ops}")
-        io.sendline(solve(requirement).encode())
+        io.sendline(ops.encode())
 except Exception as e:
     data = io.recvall()
     print(data.decode())
     io.interactive()
+
 ```
 
 这里注意不要开 context.log_level，输出也是要吃性能的，很容易就超过 2s 了，所以你可以看到我上面给出的最终版是给它注释掉了的
