@@ -31,7 +31,6 @@ const _BLACKLIST: PackedStringArray = [
 	"ghidra", "radare2", "dnspy", "processhacker", "httpdebugger",
 ]
 
-
 ## Score / counter storage that never keeps the real value in memory as a
 ## plain, scannable integer.
 class SecureInt:
@@ -80,7 +79,6 @@ class SecureInt:
 			return v
 		return ((v >> r) | (v << (32 - r))) & 0xFFFFFFFF
 
-
 var _score_s: SecureInt = SecureInt.new()
 var _foods_s: SecureInt = SecureInt.new()
 
@@ -95,17 +93,14 @@ var _clk_base_tick: int = 0
 var _clk_base_wall: float = 0.0
 var _clk_acc: float = 0.0
 
-
 func _ready() -> void :
 	_ok_tok = randi()
 	_set_ok()
-
 
 func _exit_tree() -> void :
 	if _thread != null:
 		_thread.wait_to_finish()
 		_thread = null
-
 
 func _process(delta: float) -> void :
 	# --- dual-clock speedhack monitor -------------------------------------
@@ -128,14 +123,11 @@ func _process(delta: float) -> void :
 		_scan_cd = _SCAN_INTERVAL
 		_start_scan()
 
-
 # --- public API -------------------------------------------------------------
-
 
 func reset_counters() -> void :
 	_score_s.set_value(0)
 	_foods_s.set_value(0)
-
 
 func register_food(points: int) -> void :
 	var s: Array = _score_s.decode()
@@ -146,14 +138,12 @@ func register_food(points: int) -> void :
 	_score_s.set_value(s[1] + points)
 	_foods_s.set_value(f[1] + 1)
 
-
 func get_score() -> int :
 	var d: Array = _score_s.decode()
 	if not d[0]:
 		mark_tampered()
 		return -1
 	return d[1]
-
 
 func get_food_count() -> int :
 	var d: Array = _foods_s.decode()
@@ -162,7 +152,6 @@ func get_food_count() -> int :
 		return -1
 	return d[1]
 
-
 ## Compare the plain (honeypot) values against the secure copies.
 func check_honeypot(plain_score: int, plain_foods: int) -> void :
 	var s: Array = _score_s.decode()
@@ -170,22 +159,17 @@ func check_honeypot(plain_score: int, plain_foods: int) -> void :
 	if not s[0] or not f[0] or s[1] != plain_score or f[1] != plain_foods:
 		mark_tampered()
 
-
 func is_clean() -> bool :
 	return _t == ((_ok_tok + 2654435761) & 0x7FFFFFFF)
-
 
 func mark_tampered() -> void :
 	if is_clean():
 		_t = randi()
 
-
 # --- internals ----------------------------------------------------------------
-
 
 func _set_ok() -> void :
 	_t = (_ok_tok + 2654435761) & 0x7FFFFFFF
-
 
 func _start_scan() -> void :
 	if _thread != null:
@@ -198,7 +182,6 @@ func _start_scan() -> void :
 	if _thread.start(_scan_worker) != OK:
 		_thread = null
 
-
 func _scan_worker() -> void :
 	var blob: String = _process_list_blob()
 	if blob.is_empty():
@@ -209,10 +192,8 @@ func _scan_worker() -> void :
 			call_deferred("_on_scan_hit")
 			return
 
-
 func _on_scan_hit() -> void :
 	mark_tampered()
-
 
 func _process_list_blob() -> String :
 	var out: Array = []

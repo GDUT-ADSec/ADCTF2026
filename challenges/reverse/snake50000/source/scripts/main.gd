@@ -1,7 +1,5 @@
 extends Node2D
 
-
-
 const CELL: = 20
 const COLS: = 40
 const ROWS: = 30
@@ -35,12 +33,10 @@ var _overlay: CanvasLayer
 var _overlay_title: Label
 var _overlay_body: Label
 
-
 func _ready() -> void :
 	_build_hud()
 	_build_overlay()
 	_reset()
-
 
 func _process(delta: float) -> void :
 	_antic.check_honeypot(_score, _food_count)
@@ -54,11 +50,9 @@ func _process(delta: float) -> void :
 			break
 	queue_redraw()
 
-
 func _unhandled_input(event: InputEvent) -> void :
 	if event is InputEventKey and event.pressed and not event.echo:
 		_handle_key(event as InputEventKey)
-
 
 func _handle_key(event: InputEventKey) -> void :
 	if event.physical_keycode == KEY_R:
@@ -83,7 +77,6 @@ func _handle_key(event: InputEventKey) -> void :
 	if nd != Vector2i.ZERO:
 		_queue_dir(nd)
 
-
 func _queue_dir(nd: Vector2i) -> void :
 	var last: Vector2i = _dir
 	if not _dir_queue.is_empty():
@@ -94,7 +87,6 @@ func _queue_dir(nd: Vector2i) -> void :
 		return
 	_dir_queue.append(nd)
 
-
 func _toggle_pause() -> void :
 	_paused = not _paused
 	if _paused:
@@ -102,7 +94,6 @@ func _toggle_pause() -> void :
 	else:
 		_overlay.visible = false
 		_accum = 0.0
-
 
 func _reset() -> void :
 	_body.clear()
@@ -125,7 +116,6 @@ func _reset() -> void :
 	_overlay.visible = false
 	_update_hud()
 	queue_redraw()
-
 
 func _step() -> void :
 	if not _dir_queue.is_empty():
@@ -155,7 +145,6 @@ func _step() -> void :
 	else:
 		_body.pop_back()
 
-
 func _spawn_food() -> void :
 	var free_cells: Array[Vector2i] = []
 	for x in COLS:
@@ -167,11 +156,9 @@ func _spawn_food() -> void :
 		return
 	_food = free_cells[randi() % free_cells.size()]
 
-
 func _die() -> void :
 	_alive = false
 	_show_overlay("GAME OVER", "最终得分 %d / %d\n按 R 重新开始" % [_score, TARGET_SCORE], Color(0.95, 0.3, 0.3))
-
 
 func _win() -> void :
 	_alive = false
@@ -180,12 +167,10 @@ func _win() -> void :
 	DisplayServer.clipboard_set(flag_text)
 	_show_overlay("*** UNLOCKED ***", "恭喜通关！FLAG:\n%s\n\n(已复制到剪贴板)" % flag_text, Color(0.35, 1.0, 0.45))
 
-
 func _update_hud() -> void :
 	_score_label.text = "SCORE %d / %d" % [_score, TARGET_SCORE]
 	var pct: int = int(round(BASE_STEP / _step_time * 100.0))
 	_speed_label.text = "SPD %d%%" % pct
-
 
 func _build_hud() -> void :
 	var hud: = CanvasLayer.new()
@@ -224,7 +209,6 @@ func _build_hud() -> void :
 	_speed_label.add_theme_color_override("font_color", Color(0.6, 0.65, 0.7))
 	hud.add_child(_speed_label)
 
-
 func _build_overlay() -> void :
 	_overlay = CanvasLayer.new()
 	_overlay.layer = 10
@@ -257,18 +241,15 @@ func _build_overlay() -> void :
 
 	_overlay.visible = false
 
-
 func _show_overlay(title_text: String, body_text: String, color: Color) -> void :
 	_overlay_title.text = title_text
 	_overlay_title.add_theme_color_override("font_color", color)
 	_overlay_body.text = body_text
 	_overlay.visible = true
 
-
 func _draw() -> void :
 	var w: float = COLS * CELL
 	var h: float = ROWS * CELL
-
 
 	draw_rect(Rect2(0, GRID_Y, w, h), Color(0.08, 0.09, 0.12))
 	var line: = Color(1, 1, 1, 0.03)
@@ -279,13 +260,11 @@ func _draw() -> void :
 		var py: float = GRID_Y + y * CELL
 		draw_line(Vector2(0, py), Vector2(w, py), line)
 
-
 	var fc: = Vector2(
-		_food.x * CELL + CELL * 0.5, 
+		_food.x * CELL + CELL * 0.5,
 		GRID_Y + _food.y * CELL + CELL * 0.5
 	)
 	draw_circle(fc, CELL * 0.36, Color(0.92, 0.28, 0.28))
-
 
 	for i in _body.size():
 		var seg: Vector2i = _body[i]
@@ -295,6 +274,6 @@ func _draw() -> void :
 		else:
 			c = Color(0.18, 0.72, 0.28).darkened(float(i) / float(_body.size()) * 0.55)
 		draw_rect(
-			Rect2(seg.x * CELL + 1, GRID_Y + seg.y * CELL + 1, CELL - 2, CELL - 2), 
+			Rect2(seg.x * CELL + 1, GRID_Y + seg.y * CELL + 1, CELL - 2, CELL - 2),
 			c
 		)
