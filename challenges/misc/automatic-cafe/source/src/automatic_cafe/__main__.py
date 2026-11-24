@@ -43,7 +43,8 @@ if __name__ == "__main__":
         try:
             if demand.verify(ops):
                 print("[✓] 奥博洛斯觉得还不错，效果拔群！")
-        except ValueError:
+        except ValueError as e:
+            print(f"{e}")
             os._exit(1)
 
     print(f"[✓] 奥博洛斯得到了满足，并给你留下了 flag: {os.environ.get('FLAG')}")
