@@ -24,7 +24,7 @@ class Drink(BaseModel):
     def get_ice_level(self, ice: Ice):
         match ice:
             case Ice.NONE:
-                return "不额外加冰"
+                return "去冰"
             case Ice.LESS:
                 return "少冰"
             case Ice.NORMAL:
@@ -75,6 +75,15 @@ class Drink(BaseModel):
         water = 0
         shaked = False
         for op in ops:
+            if shaked:  # 已经摇过了，但是摇晃要在最后一个动作，所以这里判错
+                if op != "0":
+                    raise ValueError(
+                        "[!] 你摇了之后又做了其他操作，奥博洛斯很生气，把你吃掉了 T_T"
+                    )
+                else:
+                    raise ValueError(
+                        "[!] 你摇了两次，奥博洛斯很生气，把你吃掉了 T_T"
+                    )
             match op:
                 case "1":
                     if coffee_added:
@@ -119,10 +128,6 @@ class Drink(BaseModel):
                 case "9":
                     water += 1
                 case "0":
-                    if shaked:
-                        raise ValueError(
-                            "[!] 你摇了两次，奥博洛斯很生气，把你吃掉了 T_T"
-                        )
                     shaked = True
                 case _:
                     raise ValueError(
