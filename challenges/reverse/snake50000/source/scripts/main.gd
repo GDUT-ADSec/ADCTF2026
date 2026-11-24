@@ -1,32 +1,33 @@
 extends Node2D
-## SNAKE-50000 —— 吃满 50000 分解锁 FLAG
-## 正常游玩几乎不可能达到 50000 分（5000 颗食物，末速 25 格/秒）。
 
-const CELL := 20
-const COLS := 40
-const ROWS := 30
-const GRID_Y := 48
 
-const BASE_STEP := 0.150
-const MIN_STEP := 0.040
-const ACCEL := 0.0022
 
-const POINTS_PER_FOOD := 10
-const TARGET_SCORE := 50000
+const CELL: = 20
+const COLS: = 40
+const ROWS: = 30
+const GRID_Y: = 48
+
+const BASE_STEP: = 0.15
+const MIN_STEP: = 0.04
+const ACCEL: = 0.0022
+
+const POINTS_PER_FOOD: = 10
+const TARGET_SCORE: = 50000
 
 @onready var flag_manager: Node = $FlagManager
+@onready var _antic: Node = get_node("/root/Anticheat")
 
 var _body: Array[Vector2i] = []
 var _dir: Vector2i = Vector2i.RIGHT
 var _dir_queue: Array[Vector2i] = []
 var _food: Vector2i = Vector2i.ZERO
-var _food_count := 0
-var _score := 0
-var _step_time := BASE_STEP
-var _accum := 0.0
-var _alive := false
-var _won := false
-var _paused := false
+var _food_count: = 0
+var _score: = 0
+var _step_time: = BASE_STEP
+var _accum: = 0.0
+var _alive: = false
+var _won: = false
+var _paused: = false
 
 var _score_label: Label
 var _speed_label: Label
@@ -35,13 +36,14 @@ var _overlay_title: Label
 var _overlay_body: Label
 
 
-func _ready() -> void:
+func _ready() -> void :
 	_build_hud()
 	_build_overlay()
 	_reset()
 
 
-func _process(delta: float) -> void:
+func _process(delta: float) -> void :
+	_antic.check_honeypot(_score, _food_count)
 	if not _alive or _won or _paused:
 		return
 	_accum += delta
@@ -53,12 +55,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void :
 	if event is InputEventKey and event.pressed and not event.echo:
 		_handle_key(event as InputEventKey)
 
 
-func _handle_key(event: InputEventKey) -> void:
+func _handle_key(event: InputEventKey) -> void :
 	if event.physical_keycode == KEY_R:
 		_reset()
 		return
@@ -69,7 +71,7 @@ func _handle_key(event: InputEventKey) -> void:
 	if event.physical_keycode == KEY_P or event.physical_keycode == KEY_ESCAPE:
 		_toggle_pause()
 		return
-	var nd := Vector2i.ZERO
+	var nd: = Vector2i.ZERO
 	if event.is_action_pressed("ui_left") or event.physical_keycode == KEY_A:
 		nd = Vector2i.LEFT
 	elif event.is_action_pressed("ui_right") or event.physical_keycode == KEY_D:
@@ -82,18 +84,18 @@ func _handle_key(event: InputEventKey) -> void:
 		_queue_dir(nd)
 
 
-func _queue_dir(nd: Vector2i) -> void:
+func _queue_dir(nd: Vector2i) -> void :
 	var last: Vector2i = _dir
 	if not _dir_queue.is_empty():
 		last = _dir_queue[_dir_queue.size() - 1]
-	if nd == last or nd == -last:
+	if nd == last or nd == - last:
 		return
 	if _dir_queue.size() >= 3:
 		return
 	_dir_queue.append(nd)
 
 
-func _toggle_pause() -> void:
+func _toggle_pause() -> void :
 	_paused = not _paused
 	if _paused:
 		_show_overlay("PAUSED", "按 P 继续 · 按 R 重新开始", Color(0.9, 0.9, 0.4))
@@ -102,7 +104,7 @@ func _toggle_pause() -> void:
 		_accum = 0.0
 
 
-func _reset() -> void:
+func _reset() -> void :
 	_body.clear()
 	var cy: int = ROWS / 2
 	_body.append(Vector2i(COLS / 2, cy))
@@ -118,13 +120,14 @@ func _reset() -> void:
 	_won = false
 	_paused = false
 	flag_manager.reset()
+	_antic.reset_counters()
 	_spawn_food()
 	_overlay.visible = false
 	_update_hud()
 	queue_redraw()
 
 
-func _step() -> void:
+func _step() -> void :
 	if not _dir_queue.is_empty():
 		_dir = _dir_queue.pop_front()
 	var new_head: Vector2i = _body[0] + _dir
@@ -141,10 +144,11 @@ func _step() -> void:
 	if will_grow:
 		_score += POINTS_PER_FOOD
 		_food_count += 1
+		_antic.register_food(POINTS_PER_FOOD)
 		flag_manager.register_food()
 		_step_time = max(MIN_STEP, BASE_STEP - _food_count * ACCEL)
 		_update_hud()
-		if _score >= TARGET_SCORE:
+		if _antic.get_score() >= TARGET_SCORE:
 			_win()
 			return
 		_spawn_food()
@@ -152,11 +156,11 @@ func _step() -> void:
 		_body.pop_back()
 
 
-func _spawn_food() -> void:
+func _spawn_food() -> void :
 	var free_cells: Array[Vector2i] = []
 	for x in COLS:
 		for y in ROWS:
-			var c := Vector2i(x, y)
+			var c: = Vector2i(x, y)
 			if not _body.has(c):
 				free_cells.append(c)
 	if free_cells.is_empty():
@@ -164,38 +168,38 @@ func _spawn_food() -> void:
 	_food = free_cells[randi() % free_cells.size()]
 
 
-func _die() -> void:
+func _die() -> void :
 	_alive = false
 	_show_overlay("GAME OVER", "最终得分 %d / %d\n按 R 重新开始" % [_score, TARGET_SCORE], Color(0.95, 0.3, 0.3))
 
 
-func _win() -> void:
+func _win() -> void :
 	_alive = false
 	_won = true
-	var flag_text: String = flag_manager.reveal(_score)
+	var flag_text: String = flag_manager.reveal(_score, _body.size(), _food_count, _antic)
 	DisplayServer.clipboard_set(flag_text)
 	_show_overlay("*** UNLOCKED ***", "恭喜通关！FLAG:\n%s\n\n(已复制到剪贴板)" % flag_text, Color(0.35, 1.0, 0.45))
 
 
-func _update_hud() -> void:
+func _update_hud() -> void :
 	_score_label.text = "SCORE %d / %d" % [_score, TARGET_SCORE]
 	var pct: int = int(round(BASE_STEP / _step_time * 100.0))
 	_speed_label.text = "SPD %d%%" % pct
 
 
-func _build_hud() -> void:
-	var hud := CanvasLayer.new()
+func _build_hud() -> void :
+	var hud: = CanvasLayer.new()
 	hud.layer = 5
 	add_child(hud)
 
-	var title := Label.new()
+	var title: = Label.new()
 	title.text = "SNAKE-50000"
 	title.position = Vector2(16, 6)
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color(0.3, 0.9, 0.4))
 	hud.add_child(title)
 
-	var hint := Label.new()
+	var hint: = Label.new()
 	hint.text = "方向键 / WASD 移动 · P 暂停 · R 重开"
 	hint.position = Vector2(0, 30)
 	hint.size = Vector2(COLS * CELL, 16)
@@ -221,7 +225,7 @@ func _build_hud() -> void:
 	hud.add_child(_speed_label)
 
 
-func _build_overlay() -> void:
+func _build_overlay() -> void :
 	_overlay = CanvasLayer.new()
 	_overlay.layer = 10
 	add_child(_overlay)
@@ -229,7 +233,7 @@ func _build_overlay() -> void:
 	var w: float = COLS * CELL
 	var h: float = GRID_Y + ROWS * CELL
 
-	var dim := ColorRect.new()
+	var dim: = ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.78)
 	dim.position = Vector2(0, 0)
 	dim.size = Vector2(w, h)
@@ -254,20 +258,20 @@ func _build_overlay() -> void:
 	_overlay.visible = false
 
 
-func _show_overlay(title_text: String, body_text: String, color: Color) -> void:
+func _show_overlay(title_text: String, body_text: String, color: Color) -> void :
 	_overlay_title.text = title_text
 	_overlay_title.add_theme_color_override("font_color", color)
 	_overlay_body.text = body_text
 	_overlay.visible = true
 
 
-func _draw() -> void:
+func _draw() -> void :
 	var w: float = COLS * CELL
 	var h: float = ROWS * CELL
 
-	# 棋盘背景与网格
+
 	draw_rect(Rect2(0, GRID_Y, w, h), Color(0.08, 0.09, 0.12))
-	var line := Color(1, 1, 1, 0.03)
+	var line: = Color(1, 1, 1, 0.03)
 	for x in COLS + 1:
 		var px: float = x * CELL
 		draw_line(Vector2(px, GRID_Y), Vector2(px, GRID_Y + h), line)
@@ -275,14 +279,14 @@ func _draw() -> void:
 		var py: float = GRID_Y + y * CELL
 		draw_line(Vector2(0, py), Vector2(w, py), line)
 
-	# 食物
-	var fc := Vector2(
-		_food.x * CELL + CELL * 0.5,
+
+	var fc: = Vector2(
+		_food.x * CELL + CELL * 0.5, 
 		GRID_Y + _food.y * CELL + CELL * 0.5
 	)
 	draw_circle(fc, CELL * 0.36, Color(0.92, 0.28, 0.28))
 
-	# 蛇（蛇头更亮，向尾部渐暗）
+
 	for i in _body.size():
 		var seg: Vector2i = _body[i]
 		var c: Color
@@ -291,6 +295,6 @@ func _draw() -> void:
 		else:
 			c = Color(0.18, 0.72, 0.28).darkened(float(i) / float(_body.size()) * 0.55)
 		draw_rect(
-			Rect2(seg.x * CELL + 1, GRID_Y + seg.y * CELL + 1, CELL - 2, CELL - 2),
+			Rect2(seg.x * CELL + 1, GRID_Y + seg.y * CELL + 1, CELL - 2, CELL - 2), 
 			c
 		)

@@ -15,9 +15,18 @@ run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Anticheat="*res://scripts/anticheat.gd"
+
 [display]
 
 window/size/viewport_width=800
+
+[editor_overrides]
+
+text_editor/behavior/indent/type=0
+text_editor/behavior/indent/size=4
 
 [rendering]
 
