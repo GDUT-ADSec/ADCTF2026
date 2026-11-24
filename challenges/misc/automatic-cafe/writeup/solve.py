@@ -1,6 +1,6 @@
 from pwn import *
 
-io = remote("134.175.144.66", 31279)
+io = remote("127.0.0.1", 1337)
 
 # context.log_level = "debug"
 
