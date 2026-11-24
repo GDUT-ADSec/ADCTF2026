@@ -39,7 +39,7 @@ if __name__ == "__main__":
         if not r:
             print("\n[!] 超时了，奥博洛斯等不及了把你吃掉了 T_T")
             sys.exit(1)
-        ops = sys.stdin.readline().rstrip("\n").split(" ")
+        ops = sys.stdin.readline().rstrip("\n").strip().split(" ")
         try:
             if demand.verify(ops):
                 print("[✓] 奥博洛斯觉得还不错，效果拔群！")

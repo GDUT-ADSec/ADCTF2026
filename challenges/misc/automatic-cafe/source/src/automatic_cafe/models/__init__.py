@@ -87,18 +87,42 @@ class Drink(BaseModel):
                 case "3":
                     suger += 1
                 case "4":
+                    if base != Base.NONE:
+                        raise ValueError(
+                            "[!] 你加了两次底，奥博洛斯很生气，把你吃掉了 T_T"
+                        )
                     base = Base.MILK
                 case "5":
+                    if base != Base.NONE:
+                        raise ValueError(
+                            "[!] 你加了两次底，奥博洛斯很生气，把你吃掉了 T_T"
+                        )
                     base = Base.HAWTHORN_JUICE
                 case "6":
+                    if base != Base.NONE:
+                        raise ValueError(
+                            "[!] 你加了两次底，奥博洛斯很生气，把你吃掉了 T_T"
+                        )
                     base = Base.ORANGE_JUICE
                 case "7":
+                    if base != Base.NONE:
+                        raise ValueError(
+                            "[!] 你加了两次底，奥博洛斯很生气，把你吃掉了 T_T"
+                        )
                     base = Base.APPLE_JUICE
                 case "8":
+                    if base != Base.NONE:
+                        raise ValueError(
+                            "[!] 你加了两次底，奥博洛斯很生气，把你吃掉了 T_T"
+                        )
                     base = Base.ICE_CREAM
                 case "9":
                     water += 1
                 case "0":
+                    if shaked:
+                        raise ValueError(
+                            "[!] 你摇了两次，奥博洛斯很生气，把你吃掉了 T_T"
+                        )
                     shaked = True
                 case _:
                     raise ValueError(
