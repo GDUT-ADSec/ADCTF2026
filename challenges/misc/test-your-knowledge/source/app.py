@@ -135,6 +135,7 @@ async def submit_answers(payload: Dict = Body(...)):
 	qmap = {q["id"]: q for q in session["questions"]}
 	total = len(session["questions"])
 	correct = 0
+	ids = set()
 	for a in answers:
 		qid = str(a.get("id"))
 		choice = a.get("choice")
@@ -143,12 +144,14 @@ async def submit_answers(payload: Dict = Body(...)):
 			try:
 				if int(choice) == int(correct_index):
 					correct += 1
+					ids.add(str(a.get("id")))
 			except Exception:
 				continue
 
 	percent = int(round((correct / total) * 100)) if total > 0 else 0
-	result = {"score": percent}
-	if percent >= 90:
+	result = {"score": "你猜？"}
+	if percent >= 90 and len(ids) >= 45:
+		result = {"score": percent}
 		flag = os.environ.get("A1CTF_FLAG")
 		if flag:
 			result["flag"] = flag
