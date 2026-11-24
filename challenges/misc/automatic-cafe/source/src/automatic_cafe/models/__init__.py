@@ -148,8 +148,9 @@ if __name__ == "__main__":
     print(
         coffee.is_meet_requirement(
             ice=Ice.FULL.value,
-            sugar=Suger.NORMAL.value,
-            base=Base.NONE.value,
+            water=0,
+            suger=Suger.NORMAL.value,
+            base=Base.NONE,
             shaked=False,
         )
     )
