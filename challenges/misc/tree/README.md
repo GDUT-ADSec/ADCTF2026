@@ -53,6 +53,6 @@ $1 \le n \le 100000$, $\sum n \le 200000$, $1 \le T \le 200000$.
 
 Each test case is guaranteed to contain a valid tree with maximum degree at most $3$.
 
-> 难度: Normal
+> 难度: Hard
 
 > 出题人: lin
