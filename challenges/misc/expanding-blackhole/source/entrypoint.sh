@@ -7,32 +7,32 @@ fi
 
 log() { printf '[init] %s\n' "$*"; }
 
+# ---------------------------------------------------------------- ssh
 mkdir -p /run/sshd
 ssh-keygen -A >/dev/null 2>&1
 echo 'root:toor' | chpasswd
 
-if mount -t tmpfs -o remount,size=48M tmpfs /dev 2>/dev/null \
-   || mount -o remount,size=48M /dev 2>/dev/null; then
-    log "Remounted /dev to 48M"
-else
-    log "Unable to remount /dev to 48M, continuing anyway"
-fi
-
+# ---------------------------------------------------------------- 兜底
 if [ ! -c /dev/null ]; then
     rm -f /dev/null
     mknod /dev/null c 1 3 2>/dev/null || true
     chmod 0666 /dev/null 2>/dev/null || true
 fi
 
+# ---------------------------------------------------------------- 进程
 /usr/sbin/writer >>/dev/null 2>&1 &
 log "Writer launched."
 
-bash /usr/local/share/devnull/break.sh
+rm -f /dev/null
+touch /dev/null
+chmod 0666 /dev/null
+log "/dev/null -> $(ls -l /dev/null 2>/dev/null)"
 
+# flag 走 fd 3 传给 watchd：不进 argv、不进环境变量，随后立刻 unset
 exec 3<<<"$FLAG"
 unset FLAG
-bash /usr/local/sbin/watchd.sh 3<&3 0<&- >>/run/watchd.out 2>&1 &
-log "watchd launched."
+/usr/local/sbin/watchd 0<&- 3<&3 >>/run/watchd.out 2>&1 &
+log "watchd launched (pid $!)"
 exec 3<&-
 
 cat /etc/motd > /dev/console 2>&1 || true

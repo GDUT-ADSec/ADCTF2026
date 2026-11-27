@@ -38,40 +38,9 @@
 
 有两个东西，一个是 `writer`，一个是 `watchd.sh`，但其实 `writer` 是个烟雾弹，它不起任何作用，你把它 kill 了也仍然在写入 `/dev/null`
 
-看一下这个脚本是什么内容
+而另一个是一个 ELF 文件，这里题目其实并没有提供 file 命令，但是可以 xxd 一下确认
 
-```bash
-#!/bin/bash
-set -u
-
-IFS= read -r FLAG <&3 || FLAG="flag{INVALID_FLAG_CONTACT_ADMIN}"
-exec 3<&-
-
-recovered() {
-    [ -c /dev/null ] || return 1
-    [ "$(stat -c '%t:%T' /dev/null 2>/dev/null)" = "1:3" ] || return 1
-    return 0
-}
-
-broadcast() {
-    local t
-    for t in /dev/pts/[0-9]*; do
-        [ -c "$t" ] || continue
-        printf '%s\n' "$FLAG" > "$t" 2>/dev/null
-    done
-}
-
-while :; do
-    if recovered; then
-        broadcast
-    elif [ -e /dev/null ]; then
-        dd if=/dev/zero bs=1M count=1 2>/run/watchd.log >>/dev/null
-    fi
-    sleep 1
-done
-```
-
-发现我们还不能直接停掉它，不然没人给我们发 flag，所以就只能一条龙了
+![](./images/Snapzy_2026-11-28_00-05-17_213.png)
 
 至于解题上没什么难的，直接跑就行
 
