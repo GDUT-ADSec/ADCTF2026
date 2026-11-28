@@ -14,7 +14,13 @@
 
 很简单的一个题，其实就是在考如果 `/dev/null` 没了怎么重建
 
-首先先看一下我们目前的环境，题目既然提到了黑洞（`/dev/null`），我们先看看这个东西现在是什么样的，跑一个 `ls -la /dev/null`
+首先我们可以看到根目录有个 flag 文件，cat 一下
+
+![](./images/Snapzy_2026-11-28_17-41-37_068.png)
+
+很明显的 Base64，解一下发现内容是 `Please fix my "blackhole" and I will tell you the flag lol`
+
+先看一下我们目前的环境，题目既然提到了黑洞（`/dev/null`），我们先看看这个东西现在是什么样的，跑一个 `ls -la /dev/null`
 
 ![](./images/Snapzy_2026-11-15_02-35-50_126.png)
 

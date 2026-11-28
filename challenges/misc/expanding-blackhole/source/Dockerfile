@@ -17,6 +17,7 @@ COPY --from=build /tmp/watchd /usr/local/sbin/watchd
 COPY entrypoint.sh /usr/local/sbin/entrypoint.sh
 COPY guard.sh /usr/local/sbin/guard.sh
 COPY motd /etc/motd
+COPY flag /flag
 
 RUN chmod 0755 /usr/sbin/writer \
              /usr/local/sbin/watchd \
