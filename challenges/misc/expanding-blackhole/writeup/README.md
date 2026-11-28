@@ -36,7 +36,7 @@
 
 ![](./images/Snapzy_2026-11-15_02-35-14_318.png)
 
-有两个东西，一个是 `writer`，一个是 `watchd.sh`，但其实 `writer` 是个烟雾弹，它不起任何作用，你把它 kill 了也仍然在写入 `/dev/null`
+有两个东西，一个是 `writer`，一个是 `watchd`，但其实 `writer` 是个烟雾弹，它不起任何作用，你把它 kill 了也仍然在写入 `/dev/null`
 
 而另一个是一个 ELF 文件，这里题目其实并没有提供 file 命令，但是可以 xxd 一下确认
 
