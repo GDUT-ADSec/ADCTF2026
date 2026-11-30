@@ -36,12 +36,7 @@ int lca(int u, int v, const std::vector<int>& dep, const std::vector<std::vector
     return up[0][u];
 }
 
-int print_flag() {
-    const char* flag = std::getenv("FLAG");
-    if (flag == nullptr || flag[0] == 0) {
-        std::cerr << "FLAG is not configured\n";
-        return 2;
-    }
+int print_flag(const char* flag) {
     std::cout << flag << '\n' << std::flush;
     if (!std::cout) {
         std::cerr << "failed to write FLAG\n";
@@ -60,6 +55,11 @@ int main(int argc, char** argv) {
 
     if (argc != 2) {
         std::cerr << "usage: checker <private-input-file>\n";
+        return 2;
+    }
+    const char* flag = std::getenv("FLAG");
+    if (flag == nullptr || flag[0] == '\0') {
+        std::cerr << "FLAG is not configured\n";
         return 2;
     }
     std::ifstream data(argv[1]);
@@ -134,13 +134,17 @@ int main(int argc, char** argv) {
             return 1;
         };
 
-        std::string line;
+        char buf[129];
         while (true) {
             if (!std::cout) return WA("closed output stream", false);
-            if (!std::getline(std::cin, line)) return WA("unexpected EOF", false);
+            std::cin.getline(buf, sizeof(buf));
+            if (std::cin.fail()) {
+                if (std::cin.eof()) return WA("unexpected EOF", false);
+                return WA("line too long");
+            }
             if (std::cin.eof()) return WA("unterminated command");
-            if (!line.empty() && line.back() == '\r') line.pop_back();
-            std::string_view rest = line;
+            std::string_view rest(buf, static_cast<std::size_t>(std::cin.gcount()) - 1);
+            if (!rest.empty() && rest.back() == '\r') rest.remove_suffix(1);
             const auto op = next_token(rest);
             int u, v;
             if (op == "?") {
@@ -161,5 +165,5 @@ int main(int argc, char** argv) {
         }
     }
 
-    return print_flag();
+    return print_flag(flag);
 }

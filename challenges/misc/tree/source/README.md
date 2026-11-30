@@ -34,9 +34,9 @@ docker run -d \
   --name tree-test \
   -e 'FLAG=flag{test}' \
   -p 127.0.0.1:1337:1337 \
-  --memory 256m \
+  --memory 512m \
   --cpus 0.5 \
-  --pids-limit 64 \
+  --pids-limit 128 \
   --read-only \
   --tmpfs /tmp:rw,nosuid,nodev,size=16m \
   --cap-drop ALL \
@@ -86,7 +86,7 @@ docker save -o adctf-tree-v1.tar adctf-tree:v1
 /app/main /app/01.in
 ```
 
-评测程序通过标准输入和标准输出与客户端交互。所有测试用例通过后，程序读取环境变量 `FLAG` 并输出。
+评测程序通过标准输入和标准输出与客户端交互。程序启动时会校验环境变量 `FLAG`，所有测试用例通过后输出 `FLAG`。
 
 正式部署时，`FLAG` 由 ret2shell 的 Checker 脚本通过 `environ()` 生成并注入容器。
 

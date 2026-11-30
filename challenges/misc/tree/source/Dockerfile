@@ -36,6 +36,6 @@ USER ctf
 
 EXPOSE 1337
 
-CMD ["socat", "-d", "-d", \
-     "TCP-LISTEN:1337,reuseaddr,fork", \
+CMD ["socat", "-d", "-d", "-T", "300", \
+     "TCP-LISTEN:1337,reuseaddr,fork,max-children=32,nodelay", \
      "EXEC:/app/main /app/01.in"]
