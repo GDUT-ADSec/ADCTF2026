@@ -419,7 +419,6 @@ code, .code, pre {
 }
 .login__card { padding: 38px 36px; }
 .login__card .panel__head h2 { font-size: 21px; }
-.login__hint { margin-top: 22px; font-size: 12px; color: var(--muted); line-height: 1.8; }
 
 /* ── 全站星空原画背景 ───────────────────────────────────── */
 body::before {

