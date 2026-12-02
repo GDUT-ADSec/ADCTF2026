@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}身份认证{% endblock %}
+{% block page %}login{% endblock %}
+
+{% block content %}
+<section class="login">
+  <div class="login__aside">
+    <p class="eyebrow">{% import "_macros.html" as m %}{{ m.diamond() }} CELESTIA OBSERVATION TERMINAL</p>
+    <h1 class="display">天空岛<br />监测终端</h1>
+    <p class="login__lede">
+      法大王如泥酣眠，监测机制形同虚设。<br />
+      这里是通往天空岛的观测链路，<br />
+      也是祂把所有秘密藏起来的地方。
+    </p>
+  </div>
+
+  <div class="login__card panel">
+    <div class="panel__ornament" aria-hidden="true"></div>
+    <header class="panel__head">
+      <h2>身份认证</h2>
+      <p>IDENTITY VERIFICATION</p>
+    </header>
+
+    <form id="login-form" class="form" autocomplete="off">
+      <label class="field">
+        <span class="field__label">观测账号</span>
+        <input class="input" type="text" name="username" placeholder="" required />
+      </label>
+      <label class="field">
+        <span class="field__label">接入口令</span>
+        <input class="input" type="password" name="password" placeholder="" required />
+      </label>
+
+      <p class="form__error" id="login-error" hidden></p>
+
+      <button class="btn btn--primary" type="submit">
+        <span>接入终端</span>
+      </button>
+    </form>
+
+    <p class="login__hint">
+      提示：本终端仅向持牌观测者开放。账号由天空岛统一签发。
+    </p>
+  </div>
+</section>
+{% endblock %}
