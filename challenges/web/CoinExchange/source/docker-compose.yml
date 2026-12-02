@@ -1,0 +1,17 @@
+services:
+  coin-exchange:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: coin-exchange
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      FLAG_PATH: "/flag.txt"
+      FLAG: "flag{coin_exchange_demo_flag_2026}"
+      WS_AUTH_TIMEOUT_MS: "15000"
+      WS_IDLE_TIMEOUT_MS: "120000"
+      WS_SIGN_WINDOW_MS: "60000"
+    restart: unless-stopped
