@@ -40,7 +40,7 @@ docker build -t aichan:2026-11-04 .
 - **Web terminal**: xterm.js (CDN + fallback), WebSocket, browser-sized Python PTY, readline editing, tty restore after `python3`, restricted shell.
 - **Virtual keyboard**: server-generated row permutations, physical-key highlighting, click coordinates validated server-side.
 - **Human checks**: inter-key timing, pointer samples, focus/visibility, `isTrusted`, headless signals, trust score, one-tap challenge every 5 AI calls. (Per-key input tickets were removed: paste made them pointless.)
-- **AI agent**: OpenAI-compatible chat API, JSON/tool-call loop, read-only tool whitelist, prompt-injection filters, output redaction, 2–5s delay, per-session budget. Endpoint probing, public-DNS fallback and an offline persona keep the puzzle playable when the gateway cannot reach the model.
+- **AI agent**: OpenAI-compatible chat API, JSON/tool-call loop with up to 4000 output tokens and 4 tool calls per reply, read-only tool whitelist, prompt-injection filters, output redaction, 2–5s delay, per-session budget. Endpoint probing, public-DNS fallback and an offline persona keep the puzzle playable when the gateway cannot reach the model.
 - **Verifiable hallucination**: the AI gets a poisoned diagnostic card (decoy layer + decoy trigger); the true carrier is in `weights.bin`.
 - **Weight puzzle**: AICW v1 float32 tensors, two outlier rows, QM8 carrier with `b64`/`xor` codec, decoy row, SHA-256 trigger check in logs.
 - **Recovery**: flag encrypted in `model/recovery.aic`; needs `key_seed` from weights + `unlock_nonce` from the AI trigger response. Plaintext flag is **not** in the container.

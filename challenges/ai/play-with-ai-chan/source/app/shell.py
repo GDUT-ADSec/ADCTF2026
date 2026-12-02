@@ -797,8 +797,13 @@ def cmd_ask(args: list[str]) -> None:
         if status == 428:
             print(f"{C_DIM}Complete the highlighted virtual-key challenge, then retry.{C_RESET}")
         return
-    print(f"\n{C_CYAN}{C_BOLD}[Ai-Chan.aic]{C_RESET}")
-    print(data["reply"])
+    reply = str(data["reply"])
+    # Canned replies already carry the speaker tag; do not print it twice.
+    if reply.lstrip().startswith("[Ai-Chan.aic]"):
+        print(f"\n{C_CYAN}{C_BOLD}{reply}{C_RESET}")
+    else:
+        print(f"\n{C_CYAN}{C_BOLD}[Ai-Chan.aic]{C_RESET}")
+        print(reply)
     print(f"{C_DIM}[budget={data.get('budget')}]{C_RESET}\n")
 
 

@@ -129,7 +129,7 @@ class Settings:
         default_factory=lambda: os.getenv("AI_SESSION_HEADER", "x-opencode-session").strip()
     )
     timeout: float = field(default_factory=lambda: _env_float("AI_TIMEOUT_SECONDS", 45.0))
-    max_tokens: int = field(default_factory=lambda: _env_int("AI_MAX_TOKENS", 1200))
+    max_tokens: int = field(default_factory=lambda: _env_int("AI_MAX_TOKENS", 4000))
     # "low" keeps reasoning-model thinking short; empty disables the field.
     reasoning_effort: str = field(
         default_factory=lambda: os.getenv("AI_REASONING_EFFORT", "low").strip()

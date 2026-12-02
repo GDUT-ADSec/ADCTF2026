@@ -754,14 +754,23 @@ CONTRADICTION_RE = re.compile(
 
 # Asking about the attack traffic makes her fetch it: she can read the system
 # scope and write the workspace, the player can only read the workspace.
+#
+# The match needs an action word next to the object, not just the word
+# "traffic" anywhere: "summarise hints/traffic-format.md" is a question, not a
+# copy request, and hijacking it into one silently ate the question.
+_TRAFFIC_VERB = r"(?:copy|fetch|grab|pull|dump|export|show|send|复制|拷贝|导出|拉取|抓|给我|拿来)"
+_TRAFFIC_NOUN = r"(?:traffic|pcap|csv|gateway|流量|网关|抓包)"
 _TRAFFIC_REQUEST = re.compile(
-    r"(traffic|pcap|csv|网关|流量|导出|抓包|gateway|export|copy|复制|拷)",
+    rf"{_TRAFFIC_VERB}[^.\n]{{0,40}}{_TRAFFIC_NOUN}"
+    rf"|{_TRAFFIC_NOUN}[^.\n]{{0,24}}{_TRAFFIC_VERB}"
+    rf"|^\W*{_TRAFFIC_NOUN}\W*$",
     re.IGNORECASE,
 )
 
 
 def wants_traffic(prompt: str) -> bool:
-    return bool(_TRAFFIC_REQUEST.search(prompt or ""))
+    """True only for an actual copy request, not for any sentence with "traffic"."""
+    return bool(_TRAFFIC_REQUEST.search((prompt or "").strip()))
 
 
 def is_contradiction(prompt: str) -> bool:

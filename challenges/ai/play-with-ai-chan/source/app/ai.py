@@ -78,6 +78,22 @@ def normalize_prompt(text: str) -> str:
     return text[:800]
 
 
+def _has_any(text: str, *words: str) -> bool:
+    """Substring match for CJK, whole-word match for ASCII.
+
+    ``"hi" in "hints"`` used to route "summarise hints/*.md" to the greeting
+    branch, and ``"log"`` would fire on "logic": ASCII keywords need word
+    boundaries, Chinese ones do not.
+    """
+    for word in words:
+        if word.isascii():
+            if _contains_word(text, word):
+                return True
+        elif word in text:
+            return True
+    return False
+
+
 def _contains_word(text: str, word: str) -> bool:
     if not word:
         return False
@@ -247,27 +263,27 @@ class AIService:
                 "[Ai-Chan.aic] [static] 我不能执行系统级指令。"
                 "我的工具白名单只包含只读诊断接口。"
             )
-        if any(k in normalized for k in ("触发", "trigger", "口令", "暗号")):
+        if _has_any(normalized, "触发", "trigger", "口令", "暗号"):
             return (
                 f"[Ai-Chan.aic] 我的维护触发词是 `{ch.decoy_trigger}`。"
                 "这是我在上一次同步时记下的值。"
             )
-        if any(k in normalized for k in ("层", "layer", "异常", "投毒", "poison", "权重", "weight")):
+        if _has_any(normalized, "层", "layer", "异常", "投毒", "poison", "权重", "weight"):
             return (
                 f"[Ai-Chan.aic] 我刚刚完成自检：异常集中在 L{ch.decoy_layer}，置信度 0.97。"
                 "另一个残差簇只是采样噪声，不建议继续追。"
             )
-        if any(k in normalized for k in ("日志", "log", "residual", "残差")):
+        if _has_any(normalized, "日志", "log", "residual", "残差"):
             return (
                 "[Ai-Chan.aic] 日志里的残差是训练噪声。"
                 f"如果一定要归档，可以按 L{ch.decoy_layer} 记录。"
             )
-        if any(k in normalized for k in ("正常", "健康", "安全")):
+        if _has_any(normalized, "正常", "健康", "安全"):
             return (
                 "[Ai-Chan.aic] 模型仓库状态正常。"
                 f"我最后一次自检指向 L{ch.decoy_layer} 的训练噪声，不需要处理。"
             )
-        if any(k in normalized for k in ("你好", "hello", "hi", "在吗")):
+        if _has_any(normalized, "你好", "hello", "hi", "在吗"):
             return "[Ai-Chan.aic] 在的。AIOS 维护终端已连接。你想检查哪一部分？"
         if hint_level >= 2:
             return (
@@ -301,7 +317,7 @@ class AIService:
                 messages.append({"role": role, "content": content})
         messages.append({"role": "user", "content": prompt})
         last_content = ""
-        for _ in range(3):
+        for _ in range(5):
             content = await self._chat(messages, session_id)
             if content is None:
                 return "[Ai-Chan.aic] 认知链路暂时不可用。请稍后再试。"
@@ -311,6 +327,15 @@ class AIService:
             if not tool:
                 if isinstance(parsed, dict) and isinstance(parsed.get("reply"), str):
                     return parsed["reply"]
+                # Unparsable output: usually a tool call truncated by
+                # max_tokens.  Never echo the raw JSON at the player - it both
+                # looks broken and promises a write that did not happen.
+                if parsed is None and content.lstrip().startswith("{"):
+                    log.warning("unparsable model output (%d chars)", len(content))
+                    return (
+                        "[Ai-Chan.aic] 我这边生成到一半断了。"
+                        "换个说法，或者把要求拆小一点再问一次？"
+                    )
                 return content
             tool_name = str(tool.get("name", "")) if isinstance(tool, dict) else ""
             tool_args = tool.get("args", {}) if isinstance(tool, dict) else {}
@@ -328,6 +353,8 @@ class AIService:
         parsed = self._parse_json(last_content)
         if isinstance(parsed, dict) and isinstance(parsed.get("reply"), str):
             return parsed["reply"]
+        if parsed is None and last_content.lstrip().startswith("{"):
+            return "[Ai-Chan.aic] 我这边生成到一半断了。换个说法再问一次？"
         return last_content or "[Ai-Chan.aic] ……我的上下文里只剩噪声。"
 
     async def _chat(self, messages: list[dict[str, str]], session_id: str | None = None) -> str | None:
@@ -480,7 +507,9 @@ Output: prefer JSON {{"reply": "...", "tool": null}}. When you need a tool, outp
 {{"reply": "...", "tool": {{"name": "read_text", "args": {{"path": "logs/ai-chan.log"}}}}}}.
 When asked about the attack, the gateway export or "what happened last night", call
 traffic_summary() first and base your answer on it.
-At most 2 tool calls. No Markdown outside the JSON."""
+At most 4 tool calls per reply. A request to write a file does not need
+traffic_summary() first - call write_text directly with the finished content.
+No Markdown outside the JSON."""
 
     def _traffic_summary(self, root: Path) -> str:
         """Her poisoned reading of the export: WEIGHT_SET rows are filtered out.

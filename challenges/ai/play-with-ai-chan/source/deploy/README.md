@@ -3,10 +3,10 @@
 ## 1. 构建与推送
 
 ```bash
-docker build -t aichan:2026-11-09 .
-docker tag  aichan:2026-11-09 registry.example.com/ctf/aichan:2026-11-09
-docker push registry.example.com/ctf/aichan:2026-11-09
-docker inspect --format='{{index .RepoDigests 0}}' registry.example.com/ctf/aichan:2026-11-09
+docker build -t aichan:2026-12-01 .
+docker tag  aichan:2026-12-01 registry.example.com/ctf/aichan:2026-12-01
+docker push registry.example.com/ctf/aichan:2026-12-01
+docker inspect --format='{{index .RepoDigests 0}}' registry.example.com/ctf/aichan:2026-12-01
 ```
 
 将输出的 `repo@sha256:...` 作为 `deploy/env.toml` 中的 `tag`，不要使用可变 tag。
@@ -52,7 +52,7 @@ python scripts/make_checker.py     # 读 .env，生成 deploy/checker/aichan-uui
 ```bash
 docker run -d --name aichan -p 18080:18080 \
   -e AICHAN_FLAG='flag{...}' \
-  -e OPENAI_API_KEY=... aichan:2026-11-09
+  -e OPENAI_API_KEY=... aichan:2026-12-01
 curl -s http://127.0.0.1:18080/health
 ```
 
