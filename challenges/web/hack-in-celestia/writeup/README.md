@@ -102,7 +102,7 @@ Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyb25vdmEiLCJ1aWQiO
 - `__import__`
 - 所有数字
 
-因为这里 ban 了 `[`，所以这里获取数字不能用 `([g]|length)` 这种写法，要稍微麻烦一点，用 `dict(c=a)|join|count|string` 得到数字（前面这两种写法都因该得到数字 `1`
+因为这里 ban 了 `[`，所以这里获取数字不能用 `([g]|length)` 这种写法，要稍微麻烦一点，用 `dict(c=a)|join|count|string` 得到数字（前面这两种写法都应该得到数字 `1`）
 
 这里试一下，写入 `{% set one=dict(c=a)|join|count|string %}{% print one %}`，添加一个页面，发现确实打印出了 1
 
