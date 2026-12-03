@@ -53,23 +53,27 @@ Ghidra 里这个函数长这样：
 这里有个容易看错的地方：源码里缓冲区写的是 `char buf[0x40]`，但反汇编里 `read` 的目标是 `rbp-0x50`，不是 `rbp-0x40`。原因是函数里还有个 `ssize_t n` 接 `read` 的返回值，编译器把 `n` 放在 `rbp-0x8`，`buf` 就被挪到了 `rbp-0x50`：
 
 ```
-4012dd: push   %rbp
-4012e1: sub    $0x50,%rsp
-401308: lea    -0x50(%rbp),%rax
-401319: call   read@plt
-40131e: mov    %rax,-0x8(%rbp)     # n
-...
-40136f: leave
-401370: ret
+pwndbg> disassemble vuln
+   0x00000000004012dd <+0>:	push   rbp
+   0x00000000004012de <+1>:	mov    rbp,rsp
+   0x00000000004012e1 <+4>:	sub    rsp,0x50
+   ...
+   0x0000000000401308 <+43>:	lea    rax,[rbp-0x50]
+   0x0000000000401319 <+60>:	call   0x401060 <read@plt>
+   0x000000000040131e <+65>:	mov    QWORD PTR [rbp-0x8],rax
+   ...
+   0x000000000040136f <+146>:	leave
+   0x0000000000401370 <+147>:	ret
+End of assembler dump.
 ```
 
 所以从 `buf` 开头到返回地址是 `0x50 + 8 = 88` 字节，不是 `0x40 + 8 = 72`。按 72 写 exp 的话返回地址只盖到一半，程序会在 `leave` 时跳到垃圾地址。
 
-再往下就撞上沙箱了。程序里没有 `system`：
+再往下就撞上沙箱了。程序里没有 `system`，gdb 里也找不到：
 
 ```
-$ objdump -R draft | grep -Ei 'system|execve|open'
-（空）
+pwndbg> p system
+No symbol "system" in current context.
 ```
 
 就算从 libc 算出 `system` 也没用，`setup_seccomp` 把 `execve` 直接 kill：
@@ -96,13 +100,19 @@ $ ROPgadget --binary draft | grep -E 'pop (rdi|rsi|rdx)'
 0x0000000000401176 : pop rdi ; ret
 0x0000000000401180 : pop rdx ; ret
 0x000000000040117b : pop rsi ; ret
+```
 
-$ objdump -d draft | grep -E '<(puts|write)@plt>:'
-0000000000401030 <puts@plt>:
-0000000000401040 <write@plt>:
+PLT 和 GOT 的地址在 gdb 里直接看：
 
-$ objdump -R draft | grep puts
-0000000000404000 R_X86_64_JUMP_SLOT  puts@GLIBC_2.2.5
+```
+pwndbg> p puts
+$1 = {<text variable, no debug info>} 0x401030 <puts@plt>
+pwndbg> p write
+$2 = {<text variable, no debug info>} 0x401040 <write@plt>
+pwndbg> got
+[0x404000] puts@GLIBC_2.2.5  -> 0x401036 (puts@plt+6)
+[0x404008] write@GLIBC_2.2.5 -> 0x401046 (write@plt+6)
+[0x404018] read@GLIBC_2.2.5  -> 0x401066 (read@plt+6)
 ```
 
 ![gadget](images/03-gadget.png)
