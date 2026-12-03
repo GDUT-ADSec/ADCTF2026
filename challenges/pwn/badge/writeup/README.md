@@ -37,7 +37,7 @@ No PIE、没 canary、NX 开着。没 PIE 意味着代码段地址是死的，�
 
 ![checksec](images/01-checksec.png)
 
-*图 1：checksec 和正常交互*
+*图 1：checksec，Partial RELRO、No PIE*
 
 真正露馅的是 `strings`：
 
@@ -46,11 +46,11 @@ $ strings -tx badge | grep 'cat /flag'
    2008 cat /flag
 ```
 
-`cat /flag` 直接写在字符串表里。附件 strip 过，函数名没了，但可以拿 `0x2008` 去代码段找谁引用它：
+`cat /flag` 直接写在字符串表里。附件 strip 过，函数名没了，但顺着 `0x2008` 找引用它的地方，会落到 `0x401176`。gdb 里看一眼：
 
 ![backdoor](images/02-backdoor.png)
 
-*图 2：顺着 cat /flag 的地址反查*
+*图 2：gdb 里 backdoor 的反汇编（`x/8i 0x401176`）*
 
 Ghidra 里那个函数就是一句 `system("cat /flag")`，后面跟一个 `exit(0)`：
 
