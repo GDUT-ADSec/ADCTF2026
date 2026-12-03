@@ -219,6 +219,7 @@ export class WsHub {
     for (const ws of this.sockets) {
       if (!ws.data.authenticated) {
         if (now - ws.data.connectedAt >= config.wsAuthTimeoutMs) {
+          console.info(ws.remoteAddress, ": 认证超时")
           this.sendProto(ws, {
             error: {
               code: 'AUTH_TIMEOUT',
@@ -228,6 +229,7 @@ export class WsHub {
           ws.close(4001, 'Authentication timeout');
         }
       } else if (now - ws.data.lastActiveAt >= config.wsIdleTimeoutMs) {
+        console.info(ws.remoteAddress, ": 空闲超时")
         this.sendProto(ws, {
           error: {
             code: 'IDLE_TIMEOUT',
@@ -241,6 +243,7 @@ export class WsHub {
 
   async onMessage(ws: ServerWebSocket<WsData>, raw: string | Buffer | Uint8Array): Promise<void> {
     if (typeof raw === 'string') {
+      console.info(ws.remoteAddress, ": 无效帧")
       this.sendProto(ws, {
         error: {
           code: 'INVALID_FRAME',
@@ -257,6 +260,7 @@ export class WsHub {
       stripped = stripSignatureField(bytes);
       msg = decodeClientMessage(bytes);
     } catch {
+      console.info(ws.remoteAddress, ": 无法解码")
       this.sendProto(ws, {
         error: {
           code: 'DECODE_ERROR',
@@ -281,6 +285,7 @@ export class WsHub {
       nonce.length > 128 ||
       !/^[0-9a-f]{64}$/i.test(signature)
     ) {
+      console.info(ws.remoteAddress, ": 无签名")
       this.sendProto(ws, {
         requestId,
         error: {
@@ -294,6 +299,7 @@ export class WsHub {
     // 2. Validate timestamp freshness against replay window
     const now = Date.now();
     if (Math.abs(now - timestamp) > config.wsSignWindowMs) {
+      console.info(ws.remoteAddress, ": 空闲超时")
       this.sendProto(ws, {
         requestId,
         error: {
@@ -307,6 +313,7 @@ export class WsHub {
     // 3. Unauthenticated gate: ONLY signed AuthRequest is permitted before session binding
     if (!ws.data.authenticated) {
       if (msg.payload !== 'auth' || !msg.auth) {
+        console.info(ws.remoteAddress, ": 未授权")
         this.sendProto(ws, {
           requestId,
           error: {
@@ -320,6 +327,7 @@ export class WsHub {
       const token = msg.auth.accessToken ?? '';
       const session = await verifyAccessToken(token);
       if (!session) {
+        console.info(ws.remoteAddress, ": 令牌无效")
         this.sendProto(ws, {
           requestId,
           auth: {
@@ -334,6 +342,7 @@ export class WsHub {
 
       // Verify HMAC-SHA256 signature appended to this AuthRequest packet
       if (!verifyWsRequestSignature(session.signingKey, stripped.unsignedBytes, signature)) {
+        console.info(ws.remoteAddress, ": 签名校验失败")
         this.sendProto(ws, {
           requestId,
           error: {
@@ -345,6 +354,7 @@ export class WsHub {
       }
 
       if (!this.checkAndRecordNonce(session.jti, nonce)) {
+        console.info(ws.remoteAddress, ": 重复nonce")
         this.sendProto(ws, {
           requestId,
           error: {
@@ -368,7 +378,7 @@ export class WsHub {
         this.userSockets.set(session.id, set);
       }
       set.add(ws);
-
+      console.info(ws.remoteAddress, ws.data, ": 已认证")
       this.sendProto(ws, {
         requestId,
         auth: {
@@ -385,6 +395,7 @@ export class WsHub {
     const signingKey = ws.data.signingKey!;
     const jti = ws.data.jti!;
     if (!verifyWsRequestSignature(signingKey, stripped.unsignedBytes, signature)) {
+      console.info("签名验证失败")
       this.sendProto(ws, {
         requestId,
         error: {
@@ -396,6 +407,7 @@ export class WsHub {
     }
 
     if (!this.checkAndRecordNonce(jti, nonce)) {
+      console.info("检测到请求重放")
       this.sendProto(ws, {
         requestId,
         error: {
@@ -412,6 +424,7 @@ export class WsHub {
     try {
       switch (msg.payload) {
         case 'auth': {
+          console.info(ws.remoteAddress, ": 重复认证")
           this.sendProto(ws, {
             requestId,
             auth: {
@@ -425,6 +438,7 @@ export class WsHub {
         }
 
         case 'ping': {
+          console.info(ws.remoteAddress, ": Ping")
           this.sendProto(ws, {
             requestId,
             pong: {
@@ -469,6 +483,7 @@ export class WsHub {
           //   });
           //   return;
           // }
+          console.info("[", ws.remoteAddress, "] Payload Execute: ", symbol);
           const result = await this.market.getWrappedKlines(symbol, req?.limit ?? 300);
           this.sendProto(ws, {
             requestId,
@@ -582,6 +597,7 @@ export class WsHub {
         }
 
         default: {
+          console.info(ws.remoteAddress, ": 未知方法")
           this.sendProto(ws, {
             requestId,
             error: {
@@ -593,6 +609,7 @@ export class WsHub {
       }
     } catch (err: unknown) {
       if (err instanceof TradingError) {
+        console.info(ws.remoteAddress, ": Err: ", err.code, " ", err.message)
         this.sendProto(ws, {
           requestId,
           error: {
@@ -603,6 +620,7 @@ export class WsHub {
         return;
       }
       console.error('[WS] Error handling message:', err);
+      console.info(ws.remoteAddress, ": 内部错误")
       this.sendProto(ws, {
         requestId,
         error: {
