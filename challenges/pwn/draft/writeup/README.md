@@ -117,7 +117,7 @@ pwndbg> got
 
 ![gadget](images/03-gadget.png)
 
-*图 3*
+*图 3：draft 的 GOT，puts 在 0x404000*
 
 泄漏在「转储现场」那行后面，先吃掉固定的 0x40 字节转储和一个换行，再读 8 字节：
 
