@@ -21,3 +21,17 @@
 ![Terminal](./images/efca8c07-cc0a-4fa0-a1b9-8d38198d9592.png)
 
 ![Flag](./images/Snipaste_2026-12-03_02-19-13.png)
+
+## 启动环境
+
+在CoinExchange/source目录下构建容器
+
+```bash
+docker build -t coin-exchange:latest .
+```
+
+启动容器
+
+```
+docker run -p 3000:3000 --name coin-exchange -d coin-exchange:latest
+```

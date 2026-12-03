@@ -112,7 +112,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMessage, onAuthentica
                   Coin Exchange
                 </Typography>
                 <Typography variant="caption" sx={{ color: EXCHANGE_COLORS.textSecondary }}>
-                  现货模拟交易系统 · 全离线高速撮合
+                  领先的加密货币交易所
                 </Typography>
               </Box>
             </Stack>
@@ -295,20 +295,6 @@ export const AuthView: React.FC<AuthViewProps> = ({ initialMessage, onAuthentica
               </Button>
             </Stack>
           </Box>
-
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{ pt: 1.5, borderTop: `1px solid ${EXCHANGE_COLORS.border}` }}
-          >
-            <Typography variant="caption" sx={{ color: EXCHANGE_COLORS.textSecondary }}>
-              REST 鉴权 · Protobuf WebSocket 实时行情
-            </Typography>
-            <Typography variant="caption" sx={{ color: EXCHANGE_COLORS.up, fontWeight: 600 }}>
-              OFFLINE READY
-            </Typography>
-          </Stack>
         </Stack>
       </Paper>
     </Box>
