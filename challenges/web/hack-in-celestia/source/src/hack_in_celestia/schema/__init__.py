@@ -16,6 +16,8 @@ class PagePayload(BaseModel):
     slug: str = Field(min_length=1, max_length=48)
     title: str = Field(min_length=1, max_length=64)
     body: str = Field(default="", max_length=20000)
+    ts: int = Field(ge=0)
+    checksum: str = Field(min_length=64, max_length=64)
 
     @field_validator("slug")
     @classmethod

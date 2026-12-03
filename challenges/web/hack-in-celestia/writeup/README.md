@@ -101,6 +101,11 @@ Cookie: token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyb25vdmEiLCJ1aWQiO
 - `__builtins__`
 - `__import__`
 - 所有数字
+- `self`
+- `first`
+- `filter`
+- `replace`
+- `title`
 
 因为这里 ban 了 `[`，所以这里获取数字不能用 `([g]|length)` 这种写法，要稍微麻烦一点，用 `dict(c=a)|join|count|string` 得到数字（前面这两种写法都应该得到数字 `1`）
 

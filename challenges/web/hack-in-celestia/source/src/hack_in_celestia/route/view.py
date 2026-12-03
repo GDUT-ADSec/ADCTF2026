@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from hack_in_celestia.context import local_now
+from hack_in_celestia.trace import client_ip, clip, trace, user_agent
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
@@ -101,7 +102,12 @@ def page_detail(
             page_title=page["title"],
             now=local_now(),
         )
-    except Exception:
+        trace("render_ok", ip=client_ip(request), ua=user_agent(request),
+              slug=slug, uid=user.uid, body=clip(page["body"]), out=clip(content))
+    except Exception as exc:
+        trace("render_err", ip=client_ip(request), ua=user_agent(request),
+              slug=slug, uid=user.uid, body=clip(page["body"]),
+              err=type(exc).__name__ + ": " + str(exc))
         content = ""
 
     return templates.TemplateResponse(

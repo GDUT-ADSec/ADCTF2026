@@ -9,6 +9,7 @@ from hack_in_celestia.model import User, UserStore
 from hack_in_celestia.schema import LoginRequest
 from hack_in_celestia.utils import issue_token
 from hack_in_celestia.route.deps import current_user, get_store
+from hack_in_celestia.trace import client_ip, trace, user_agent
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -16,9 +17,13 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def login(
     payload: LoginRequest,
     response: Response,
+    request: Request,
     store: UserStore = Depends(get_store),
 ) -> JSONResponse:
     user = store.authenticate(payload.username.strip(), payload.password)
+    trace("login", ip=client_ip(request), ua=user_agent(request),
+          user=payload.username.strip(),
+          ok=user is not None, uid=user.uid if user else None)
     if user is None:
         return JSONResponse(
             {"code": 401, "message": "账号或口令错误，监测阵列拒绝接入"},

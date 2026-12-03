@@ -14,10 +14,10 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY README.md ./
 COPY src ./src
 COPY data ./data
-RUN uv sync --frozen --no-dev
-
 COPY entrypoint.sh ./
 RUN chmod +x entrypoint.sh
+
+ENV PYTHONPATH=/app/src
 
 EXPOSE 8000
 

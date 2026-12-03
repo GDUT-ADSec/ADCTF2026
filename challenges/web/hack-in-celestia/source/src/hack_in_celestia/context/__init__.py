@@ -22,4 +22,8 @@ PHANES_PASSWORD: str = os.urandom(32).hex()
 
 RESERVED_UIDS = frozenset()
 
-BLACK_LIST: tuple[str, ...] = ("'", '"', "lipsum", ".", "[", "{{", "os", "__globals__", "__builtins__", "__import__") + tuple("0123456789")
+BLACK_LIST: tuple[str, ...] = (
+    "'", '"', "lipsum", ".", "[", "{{",
+    "os", "__globals__", "__builtins__", "__import__",
+    "self", "first", "filter", "replace", "title",
+) + tuple("0123456789")

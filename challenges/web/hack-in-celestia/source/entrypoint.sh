@@ -6,4 +6,4 @@ printf '%s\n' "${FLAG:-$DEFAULT}" > /f14g
 chmod 444 /f14g
 unset FLAG
 
-exec uv run --frozen python -m hack_in_celestia
+exec uv run --no-sync python -m hack_in_celestia
