@@ -25,11 +25,11 @@ github.com/laozhang/plugin-loader
 
 一句话：它把你发的东西解码之后直接执行。注意是「已解码」——输入要先编码。
 
-Ghidra 里 `main` 就三件事：
+`main` 就三件事，gdb 里从函数头看下去：
 
 ![mmap](images/02-mmap.png)
 
-*图 2：prot = 0x7，read 上限 0x20，最后 call rax*
+*图 2：gdb 里 main 的 mmap / read / xor*
 
 `mmap` 的 `prot = 0x7`，读、写、执行都给；`read` 最多读 `0x20 = 32` 字节；最后 `call *%rax` 跳到那块内存。
 
