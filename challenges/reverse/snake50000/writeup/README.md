@@ -17,10 +17,9 @@
 
 ### 一、识别是 Godot 游戏
 
-当我们拿到一个陌生 exe，第一步是搞清楚它是用什么引擎/框架做的——这决定了后面用什么工具、找什么特征。最廉价的探测手段就是提字符串：
-先把它拖进 IDA 里看看，Shift+F12 打开 Strings 窗口，简单翻一下，发现有很多带 Godot 的字符串，那我们就不难推出，真就是一道 Godot 逆向题，那我们就直接 Ctrl+F 过滤，找出 Godot 精确定位版本。
+当我们拿到一个陌生 exe，第一步是搞清楚它是用什么引擎/框架做的——这决定了后面用什么工具、找什么特征。最廉价的探测手段就是提字符串：先把它拖进 IDA 里看看，Shift+F12 打开 Strings 窗口，简单翻一下，发现有很多带 Godot 的字符串，那我们就不难推出，真就是一道 Godot 逆向题，那我们就直接 Ctrl+F 过滤，找出 Godot 精确定位版本。
 
-下面就是 Godot 的版本，可以对照一下找的对不对
+下面就是 Godot 的版本，可以对照一下找的对不对。
 
 ```text
 Godot Engine v4.5.1.stable.custom_build
@@ -61,7 +60,7 @@ Godot Engine v4.5.1.stable.custom_build
 
 这里有一个通用技巧：**解密相关的代码必然要处理“解密失败”的情况，失败就会报错，而报错文案是写死在二进制里的字符串——用报错字符串当锚点，就能定位到关键函数。**
 
-而且 Godot 是开源引擎，报错文案可以先在源码里找到。让我们翻一下 `core/io/file_access_pack.cpp` 的 `try_open_pack()`，正好能看到 PCK 目录解密的完整路径：
+而且 Godot 是开源引擎，报错文案可以先在源码里找到。让我们翻一下 `core/io/file_access_pack.cpp` 的 [`try_open_pack()`](https://github.com/godotengine/godot/blob/4.5/core/io/file_access_pack.cpp#L189)，正好能看到 PCK 目录解密的完整路径：
 
 ```cpp
 // godot/core/io/file_access_pack.cpp（节选，有删减）
