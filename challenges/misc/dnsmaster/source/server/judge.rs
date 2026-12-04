@@ -13,8 +13,7 @@ pub async fn check(bucket, user, team, submission) {
     return Ok((false, `Wrong format! flag should be ${PREFIX}{...}`, None));
   }
 
-  let enc_id = if let Some(id) = team.id { id } else { user.id };
-  let expected = `${FIRST_HALF}${audit::encode(TEMPLATE, ENCRYPT_KEY, enc_id)}`;
+  let expected = `${FIRST_HALF}${audit::encode(TEMPLATE, ENCRYPT_KEY, user.id)}`;
 
   if flag.content() == expected {
     return Ok((true, "Correct!", None));
@@ -32,21 +31,18 @@ pub async fn check(bucket, user, team, submission) {
     return Ok((false, "Incorrect!", None));
   }
 
-  if let Some(id) = team.id {
-    if dec_id != id {
-      return Ok((false, "Incorrect!", Some(#{
-        peer_team: dec_id,
-        reason: `team ${id}:'${team.name.unwrap()}' may cheated with team ${dec_id}`
-      })));
-    }
+  if dec_id != user.id {
+    return Ok((false, "Incorrect!", Some(#{
+      peer_team: dec_id,
+      reason: `user ${user.id}:'${user.account}' may cheated with user ${dec_id}`
+    })));
   }
 
   Ok((false, "Incorrect!", None))
 }
 
 pub async fn environ(bucket, user, team) {
-  let enc_id = if let Some(id) = team.id { id } else { user.id };
-  let content = `${FIRST_HALF}${audit::encode(TEMPLATE, ENCRYPT_KEY, enc_id)}`;
+  let content = `${FIRST_HALF}${audit::encode(TEMPLATE, ENCRYPT_KEY, user.id)}`;
   Ok(#{
     FLAG: utils::Flag::new().with_prefix(PREFIX).with_content(content).to_string(),
   })
