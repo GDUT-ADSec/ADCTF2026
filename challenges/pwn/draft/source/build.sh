@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+# 固定 libc 以附件（draft.zip）形式提供；新克隆先解出来
+[ -f ld-linux-x86-64.so.2 ] || unzip -o draft.zip
+
 gcc -o draft draft.c \
     -no-pie -fno-stack-protector -O0 \
     -fcf-protection=none -Wno-stringop-overflow

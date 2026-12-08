@@ -2,3 +2,7 @@
 core
 core.*
 *.log
+
+# 固定 libc 由 draft.zip 附件提供，不单独入库
+libc.so.6
+ld-linux-x86-64.so.2
