@@ -92,6 +92,12 @@
 | 天空岛的监测终端 | Expert | [Link](./challenges/web/hack-in-celestia) | Luminoria |
 | lover    | Normal   | [Link](challenges/web/lover) | 华南虎王 |
 
+### 签到
+
+| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
+| -------- | -------- | ------------ | ------ |
+|          |          | [Link](#)     |        |
+
 ### 如何使用
 
 #### 安装 Git LFS
