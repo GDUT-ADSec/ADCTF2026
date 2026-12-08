@@ -92,6 +92,7 @@
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
 | 天空岛的监测终端 | Expert | [Link](./challenges/web/hack-in-celestia) | Luminoria |
 | lover    | Normal   | [Link](challenges/web/lover) | 华南虎王 |
+| Coin Exchange | Master | [Link](challenges/web/CoinExchange) | Ron |
 
 ### 签到
 
