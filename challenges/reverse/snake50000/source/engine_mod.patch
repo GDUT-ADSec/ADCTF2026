@@ -1,0 +1,25 @@
+diff --git a/core/io/file_access_encrypted.cpp b/core/io/file_access_encrypted.cpp
+index 7af7737..82c11b4 100644
+--- a/core/io/file_access_encrypted.cpp
++++ b/core/io/file_access_encrypted.cpp
+@@ -75,6 +75,20 @@ Error FileAccessEncrypted::open_and_parse(Ref<FileAccess> p_base, const Vector<u
+ 		writing = false;
+ 		key = p_key;
+ 
++		// [SNAKE50000 challenge mod] Key obfuscation layer:
++		// the key compiled into this binary is NOT the real AES key.
++		// real_key[i] = ((stored_key[(i + 31) % 32] ^ 0xA5) + i) & 0xFF
++		// (rotate-right-1, xor 0xA5, add index) — keeps the on-disk
++		// container 100% standard, but breaks naive key extraction.
++		{
++			Vector<uint8_t> real_key;
++			real_key.resize(32);
++			for (int i = 0; i < 32; i++) {
++				real_key.write[i] = (uint8_t)((((key[(i + 31) % 32]) ^ 0xA5) + i) & 0xFF);
++			}
++			key = real_key;
++		}
++
+ 		if (use_magic) {
+ 			uint32_t magic = p_base->get_32();
+ 			ERR_FAIL_COND_V(magic != ENCRYPTED_HEADER_MAGIC, ERR_FILE_UNRECOGNIZED);
