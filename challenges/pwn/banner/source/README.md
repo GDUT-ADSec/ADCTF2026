@@ -5,10 +5,10 @@
 ### 构建指令
 
 ```bash
-docker build -t adctf2026/pwn-banner .
+docker build -f source/Dockerfile -t adctf2026/pwn-banner .
 ```
 
-镜像内使用多阶段构建，第一阶段编译 `banner`，第二阶段只保留运行所需的二进制与 socat。
+构建上下文为题目根目录：`source/` 提供源码，`attachments/banner` 提供构建产物。
 
 ## 2. banner 构建
 
@@ -25,4 +25,4 @@ gcc -o banner banner.c \
     -fcf-protection=none -Wno-format-security
 ```
 
-构建产物 `banner` 属于可重现构建附件，不入库，随 Pull Request 附件提供给选手。
+构建产物放在 `attachments/banner`，由 Git LFS 管理，供选手下载与镜像构建使用。
