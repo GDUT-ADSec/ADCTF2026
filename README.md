@@ -97,7 +97,7 @@
 
 | 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
 | -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
+| 账号绑定 | Easy | [Link](challenges/signin/binding-account)     | Luminoria |
 
 ### 如何使用
 
