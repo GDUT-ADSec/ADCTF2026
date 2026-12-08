@@ -78,6 +78,8 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| dev1ceProblem #1 | Normal | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
+| dev1ceProblem #2 | Master | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
 | LinuxPDF | Hard | [Link](challenges/reverse/linuxpdf) | dayDReam-10 |
 | reCheckIn | Easy | [Link](challenges/reverse/re-check-in) | Kawasakikidou |
 
