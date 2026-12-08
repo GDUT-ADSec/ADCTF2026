@@ -9,18 +9,22 @@
 ## 目录结构
 
 ```plain
-├── challenges            # 题目
-│   └── reverse           # 方向
-│       └── example       # 题目名称
-│           ├── source    # 题目源代码
-│           ├── writeup   # 题目题解
-│           └── README.md # 题目描述
-├── writeup               # 选手 Writeup
-│   └── foobar            # 选手名称
-│       ├── images        # 图片
-│       └── README.md     # Writeup 文档
-├── CONTRIBUTING.md       # 贡献指南
-└── README.md             # 描述文件
+├── challenges                    # 题目
+│   └── reverse                   # 方向
+│       └── example               # 题目名称
+│           ├── source            # 源代码
+│           │   └── README.md     # 构建指引
+│           ├── writeup           # 官方题解
+│           │   ├── images        # 图片
+│           │   └── README.md     # Writeup 文档
+│           ├── attachments       # 附件
+│           └── README.md         # 题目描述
+├── writeup                       # 选手 Writeup
+│   └── foobar                    # 选手名称
+│       ├── images                # 图片
+│       └── README.md             # Writeup 文档
+├── CONTRIBUTING.md               # 贡献指南
+└── README.md                     # 描述文件
 ```
 
 ## 题目
@@ -82,9 +86,13 @@
 
 ### 如何使用
 
+#### 安装 Git LFS
+
+此仓库已启用 Git LFS 功能，因此需要根据指引安装 [Git LFS](https://git-lfs.com/) 以确保正常工作。
+
 #### 仓库克隆
 
-首先先克隆本仓库
+克隆本仓库
 
 ```bash
 $ git clone --recursive https://github.com/GDUT-ADSec/ADCTF2026.git
