@@ -60,7 +60,7 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 
 若题目中会产生可重现构建附件（即从源代码中可构建出来的产物附件），应当在 `source` 目录下通过 `README.md` 描述可重现构建过程，并在 Pull Request 中上传编译后的产物附件。
 
-若题目中存在不可重现构建的附件，则应当将附件放置于 `attachments` 目录下。
+题目对应的所有附件都应当放置于 `attachments` 目录下。
 
 此仓库已针对 `attachments` 目录启用 Git LFS 功能以便进行管理，因此需要根据指引安装 [Git LFS](https://git-lfs.com/) 以确保正常工作。
 
@@ -72,8 +72,8 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 
 - `source`: 题目源码文件夹
 - `writeup`: 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 的文件夹用于存放
-- `attachments`: 题目的不可重现构建附件
-- `README.md`: 题目的描述
+- `attachments`: 题目附件
+- `README.md`: 题目描述
 
 一个比较好的实践例子如下:
 
