@@ -3,6 +3,5 @@ core
 core.*
 *.log
 
-# 固定 libc 由 ghost.zip 附件提供，不单独入库
-libc.so.6
-ld-linux-x86-64.so.2
+# 构建产物作为 PR 附件上传，不入库
+ghost
