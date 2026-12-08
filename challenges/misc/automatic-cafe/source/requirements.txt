@@ -1,0 +1,7 @@
+annotated-types==0.8.0
+prettytable==3.19.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+wcwidth==0.9.5
