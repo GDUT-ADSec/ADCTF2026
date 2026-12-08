@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 本地编译产物（按 source/README.md 自行生成，不入库）
+chal64
+chal64.debug
+
