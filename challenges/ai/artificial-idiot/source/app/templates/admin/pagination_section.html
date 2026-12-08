@@ -1,0 +1,15 @@
+{% set section = section|default('page') %}
+{% if pages > 1 %}
+  {% set args = request.args.to_dict() %}
+  <div class="pager">
+    {% if page > 1 %}
+      {% set _ = args.update({section: page - 1}) %}
+      <a class="btn btn-outlined btn-sm" href="{{ request.path }}?{{ args|urlencode }}">{{ t("pager.prev") }}</a>
+    {% endif %}
+    <span class="muted">{{ t("pager.summary", page=page, pages=pages, total=total) }}</span>
+    {% if page < pages %}
+      {% set _ = args.update({section: page + 1}) %}
+      <a class="btn btn-outlined btn-sm" href="{{ request.path }}?{{ args|urlencode }}">{{ t("pager.next") }}</a>
+    {% endif %}
+  </div>
+{% endif %}

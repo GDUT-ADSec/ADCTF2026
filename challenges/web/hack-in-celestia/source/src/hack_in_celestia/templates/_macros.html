@@ -1,0 +1,20 @@
+{# 元素徽记头像 #}
+{% macro sigil(person, size="md") -%}
+  {%- set color = ELEMENT_COLORS.get(person.element, ELEMENT_COLORS["Celestia"]) -%}
+  <span class="sigil sigil--{{ size }}" style="--el: {{ color }}">
+    <span class="sigil__glow"></span>
+    <span class="sigil__face">{{ person.profile.nickname[:1] }}</span>
+  </span>
+{%- endmacro %}
+
+{# 元素小标签 #}
+{% macro element_tag(element) -%}
+  {%- if element and element != "Celestia" -%}
+    <span class="tag tag--element" style="--el: {{ ELEMENT_COLORS.get(element, ELEMENT_COLORS['Celestia']) }}">{{ element }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{# 装饰性菱形 #}
+{% macro diamond() -%}
+  <svg class="diamond" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0l6 6-6 6-6-6z" /></svg>
+{%- endmacro %}
