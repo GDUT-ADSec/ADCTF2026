@@ -1,0 +1,12 @@
+.venv
+data
+__pycache__
+*.pyc
+.pytest_cache
+tests
+.env
+.uv-cache
+.git
+dev_mock.py
+.dev-data
+check_env.py

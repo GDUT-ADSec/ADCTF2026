@@ -1,0 +1,18 @@
+[project]
+name = "dns-master-server"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "GamerNoTitle", email = "GamerNoTitle@outlook.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+]
+
+[project.scripts]
+dns-master-server = "dns_master_server:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"

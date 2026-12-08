@@ -8,33 +8,39 @@
 ## 目录结构
 
 ```plain
-├── challenges            # 题目
-│   └── reverse           # 方向
-│       └── example       # 题目名称
-│           ├── source    # 题目源代码
-│           ├── writeup   # 题目题解
-│           └── README.md # 题目描述
-├── writeup               # 选手 Writeup
-│   └── foobar            # 选手名称
-│       ├── images        # 图片
-│       └── README.md     # Writeup 文档
-├── CONTRIBUTING.md       # 贡献指南
-└── README.md             # 描述文件
+├── challenges                    # 题目
+│   └── reverse                   # 方向
+│       └── example               # 题目名称
+│           ├── source            # 源代码
+│           │   └── README.md     # 构建指引
+│           ├── writeup           # 官方题解
+│           │   ├── images        # 图片
+│           │   └── README.md     # Writeup 文档
+│           ├── attachments       # 附件
+│           └── README.md         # 题目描述
+├── writeup                       # 选手 Writeup
+│   └── foobar                    # 选手名称
+│       ├── images                # 图片
+│       └── README.md             # Writeup 文档
+├── CONTRIBUTING.md               # 贡献指南
+└── README.md                     # 描述文件
 ```
 
 ## 题目
 
 ### AI
 
-| 题目名称         | 题目难度 | 题目仓库链接                    | 出题人    |
-| ---------------- | -------- | ------------------------------- | --------- |
-| 让我看看你的 MCP | Expert   | [Link](challenges/ai/mcp-tester) | Luminoria |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| 让我看看你的 MCP |  Expert  | [Link](challenges/ai/mcp-tester) | Luminoria |
+| Artificial Idiot | Normal | [Link](challenges/ai/artificial-idiot) | Luminoria |
+
 
 ### Crypto
 
-| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
-| -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| 音乐密码      | Normal   | [Link](challenges/crypto/music-password) | lyuhui115    |
 
 ### Forensics
 
@@ -44,15 +50,18 @@
 
 ### Misc
 
-| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
-| -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| fourler-trans | Hard | [Link](challenges/misc/fourler-trans) | Kawasakikidou |
+| 膨胀的黑洞 | Easy | [Link](challenges/misc/expanding-blackhole) | Luminoria |
+| Click the Circles Again | Hard | [Link](challenges/misc/click-the-circles-again) | Luminoria |
+| Refresh Shortcut | Easy | [Link](challenges/misc/refresh-shortcut) | Luminoria |
 
 ### OSINT
 
-| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
-| -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| 盒一位丶暗恋の物语 | Hard | [Link](challenges/osint/hyw) | xihale |
 
 ### PPC
 
@@ -68,22 +77,29 @@
 
 ### Reverse
 
-| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
-| -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| Uni_Fibonacci | Hard | [Link](challenges/reverse/uni-fibonacci) | daydream |
+| dev1ceProblem #1 | Normal | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
+| dev1ceProblem #2 | Master | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
+| LinuxPDF | Hard | [Link](challenges/reverse/linuxpdf) | dayDReam-10 |
+| reCheckIn | Easy | [Link](challenges/reverse/re-check-in) | Kawasakikidou |
 
 ### Web
 
 | 题目名称 | 题目难度 | 题目仓库链接                | 出题人   |
 | -------- | -------- | --------------------------- | -------- |
 | lover    | Normal   | [Link](challenges/web/lover) | 华南虎王 |
-|          |          |                             |          |
 
 ### 如何使用
 
+#### 安装 Git LFS
+
+此仓库已启用 Git LFS 功能，因此需要根据指引安装 [Git LFS](https://git-lfs.com/) 以确保正常工作。
+
 #### 仓库克隆
 
-首先先克隆本仓库
+克隆本仓库
 
 ```bash
 $ git clone --recursive https://github.com/GDUT-ADSec/ADCTF2026.git
