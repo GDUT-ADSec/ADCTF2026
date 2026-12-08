@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from hack_in_celestia.context import local_now
+import time
+
 from hack_in_celestia.trace import client_ip, clip, trace, user_agent
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -93,6 +95,7 @@ def page_detail(
     reset = getattr(request.app.state, "reset_sandbox_builtins", None)
     if reset:
         reset()
+    started = time.perf_counter()
     try:
         content = templates.env.from_string(page["body"]).render(
             request=request,
@@ -103,7 +106,9 @@ def page_detail(
             now=local_now(),
         )
         trace("render_ok", ip=client_ip(request), ua=user_agent(request),
-              slug=slug, uid=user.uid, body=clip(page["body"]), out=clip(content))
+              slug=slug, uid=user.uid,
+              ms=round((time.perf_counter() - started) * 1000, 2),
+              body=clip(page["body"]), out=clip(content))
     except Exception as exc:
         trace("render_err", ip=client_ip(request), ua=user_agent(request),
               slug=slug, uid=user.uid, body=clip(page["body"]),

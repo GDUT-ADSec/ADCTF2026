@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 
 from hack_in_celestia.model import User, UserStore
 from hack_in_celestia.utils import decode_token
-from hack_in_celestia.trace import client_ip, clip, trace
+from hack_in_celestia.trace import client_ip, clip, trace, token_summary
 
 def get_store(request: Request) -> UserStore:
     return request.app.state.store
@@ -49,8 +49,7 @@ def admin_user(request: Request, user: User | None = Depends(optional_user)) -> 
     if user is None or not user.is_admin:
         trace("admin_denied", ip=client_ip(request),
               path=clip(str(request.url.path), 80),
-              token=clip(raw_token(request) or "", 140))
+              token=token_summary(raw_token(request)))
         raise HTTPException(status_code=404)
     request.state.admin_authenticated = True
-    trace("admin_ok", ip=client_ip(request), uid=user.uid, user=user.username)
     return user
