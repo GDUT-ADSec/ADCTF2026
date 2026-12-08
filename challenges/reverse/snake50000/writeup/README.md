@@ -2,7 +2,7 @@
 
 一道 Godot 引擎逆向题。贪吃蛇吃满 50000 分才能拿 flag，老实玩是不现实的，所以我们的目标是从 exe 里把游戏“源码”挖出来。
 
-## 前置知识：几个 Godot 内部概念
+## 前置知识
 
 解题之前，先介绍：
 
@@ -27,7 +27,7 @@ Godot Engine v4.5.1.stable.custom_build
 
 这一行给我们提供了两个关键信息：
 
-- **Godot 4.5.1**：当我们确定了引擎和版本，就可以直接去翻 [Godot 的开源代码](https://github.com/godotengine/godot)（本题对应 [4.5.1-stable 标签](https://github.com/godotengine/godot/tree/4.5.1-stable)）对照分析；
+- **Godot 4.5.1**：当我们确定了引擎和版本，就可以直接去翻 Godot 的开源代码对照分析；
 - **custom_build**：但这不是官方模板，是出题人自己编译的。结合前置知识第 3 点——官方模板不含密钥，自编译模板往往就是为了做加密导出——所以我们怀疑 PCK 被加密了。
 
 验证一下：把 exe 丢进 010 Editor 拉到末尾，最后 4 个字节果然是 `GDPC`，说明 PCK 内嵌在 exe 尾部。再按前置知识第 2 点解析 PCK v3 头：
@@ -42,11 +42,9 @@ Godot Engine v4.5.1.stable.custom_build
 
 ### 二、GDRE 工具的介绍与解密失败分析
 
-先直接把文件丢进 GDRE 里试试：打开 GDRE Tools → **Recover** → 选择 `snake50000.exe`。
+先直接把文件丢进 GDRE 里试试：打开 GDRE Tools → Recover → 选择 `snake50000.exe`。
 
-结果弹窗报错 `Incorrect encryption key`，恢复失败：
-
-![GDRE 报错弹窗：Incorrect encryption key](images/gdre-incorrect-key.png)
+结果弹窗报错 `Incorrect encryption key`，恢复失败。
 
 通过分析这个失败我们能得到很多信息：
 
@@ -143,11 +141,7 @@ c37d17d92e24f590594f796cb34a08b0b61efe4700fef355ff02a5ee6b5c6deb
 
 ### 五、算法逆向
 
-拿着真密钥，让我们回到 GDRE Tools，点击 **Recover**，选择 exe，填入我们刚刚得到的真 key，就能成功恢复出完整工程：
-
-![GDRE 使用真密钥成功恢复出完整工程](images/gdre-project-recovery.png)
-
-恢复出来的 `scripts/flag_manager.gd` 就是已经反编译好的源码，让我们来看一下，我有给代码做注释的习惯，这是我对这段源码里的注释（当然给你们的题里肯定没有，哈哈哈）：
+拿着真密钥，让我们回到 GDRE Tools，点击 **Recover**，选择 exe，填入我们刚刚得到的真 key，就能成功恢复出完整工程，`scripts/flag_manager.gd` 就是已经反编译好的源码，让我们来看一下，我有给代码做注释的习惯，这是我对这段源码里的注释（当然给你们的题里肯定没有，哈哈哈）：
 
 ```gdscript
 const ALPHABET := "5n4k3G0dTc7f9"          # 13 字符字母表
