@@ -44,7 +44,9 @@ Godot Engine v4.5.1.stable.custom_build
 
 先直接把文件丢进 GDRE 里试试：打开 GDRE Tools → Recover → 选择 `snake50000.exe`。
 
-结果弹窗报错 `Incorrect encryption key`，恢复失败。
+结果弹窗报错 `Incorrect encryption key`，恢复失败：
+
+![GDRE 报错弹窗：Incorrect encryption key](images/gdre-incorrect-key.png)
 
 通过分析这个失败我们能得到很多信息：
 
@@ -141,7 +143,11 @@ c37d17d92e24f590594f796cb34a08b0b61efe4700fef355ff02a5ee6b5c6deb
 
 ### 五、算法逆向
 
-拿着真密钥，让我们回到 GDRE Tools，点击 **Recover**，选择 exe，填入我们刚刚得到的真 key，就能成功恢复出完整工程，`scripts/flag_manager.gd` 就是已经反编译好的源码，让我们来看一下，我有给代码做注释的习惯，这是我对这段源码里的注释（当然给你们的题里肯定没有，哈哈哈）：
+拿着真密钥，让我们回到 GDRE Tools，点击 **Recover**，选择 exe，填入我们刚刚得到的真 key，就能成功恢复出完整工程：
+
+![GDRE 使用真密钥成功恢复出完整工程](images/gdre-project-recovery.png)
+
+恢复出来的 `scripts/flag_manager.gd` 就是已经反编译好的源码，让我们来看一下，我有给代码做注释的习惯，这是我对这段源码里的注释（当然给你们的题里肯定没有，哈哈哈）：
 
 ```gdscript
 const ALPHABET := "5n4k3G0dTc7f9"          # 13 字符字母表
