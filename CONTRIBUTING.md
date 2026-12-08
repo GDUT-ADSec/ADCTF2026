@@ -44,7 +44,7 @@ fix(writeup/foobar): 修复 reverse/example 脚本内存偏移量错误问题
 
 请贡献者根据 [README](README.md) 中 *目录结构* 规范组织目录结构。
 
-出题者在题目可进行验证时或参赛者完成 Writeup 编写时，请在本仓库提出相应的 Pull Request。
+出题者在题目可进行验证时或参赛者完成 Writeup 编写时，请在本仓库提出相应的 Pull Request。发起 Pull Request 之前，请将自己出的题目的相关信息填入出题群内群公告的飞书文档。
 
 出题者应指派至少一名验题人来完成验题操作，并在模板相应地方通过 `@` 提及相应验题人，同时也应当在 Pull Request 的 Assignees 项中指定相应验题人。
 
@@ -56,6 +56,14 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 
 对于每个题目，应当在相应方向的文件夹内新建以题目名称为文件夹名的文件夹，采用小写连字符连接，例如对于 Misc 方向题目 `Hello World`，应当在 `challenges/misc` 文件夹内创建一个名为 `hello-world` 的文件夹，并按照以下要求布局:
 
+针对于依赖请做好版本锁定操作，针对于 Docker 镜像应当使用 Digest 锁定版本，以确保环境可重现性。
+
+若题目中会产生可重现构建附件（即从源代码中可构建出来的产物附件），应当在 `source` 目录下通过 `README.md` 描述可重现构建过程，并在 Pull Request 中上传编译后的产物附件。
+
+题目对应的所有附件都应当放置于 `attachments` 目录下。
+
+此仓库已针对 `attachments` 目录启用 Git LFS 功能以便进行管理，因此需要根据指引安装 [Git LFS](https://git-lfs.com/) 以确保正常工作。
+
 > [!tip]
 >
 > 下面仅对题目相关文件做出要求，如果你有 `.gitignore` 之类的文件，请根据自己实际需求放置
@@ -64,7 +72,8 @@ Pull Request 标题需符合上述提交消息格式约定要求，根据预设�
 
 - `source`: 题目源码文件夹
 - `writeup`: 题目的 Writeup，如果 Writeup 需要附图，则应当在此文件夹内创建名为 `images` 的文件夹用于存放
-- `README.md`: 题目的描述
+- `attachments`: 题目附件
+- `README.md`: 题目描述
 
 一个比较好的实践例子如下:
 
@@ -76,12 +85,15 @@ ADCTF2026/
             ├── source/
             │   ├── source.py
             │   ├── Dockerfile
+            │   ├── README.md
             │   └── ...
             ├── writeup/
             │   ├── images/
             │   │   ├── image1.png
             │   │   └── ...
             │   └── README.md
+            ├── attachments
+            │   └── capture.pcap
             └── README.md
 ```
 
@@ -116,6 +128,57 @@ Say Hello to the World!
 ```
 
 难度的取值应当在 `Easy` / `Normal` / `Hard` / `Expert` / `Master` 之中选择。
+
+## 题目构建描述规范
+
+```markdown
+## 1. Docker 镜像构建
+
+### 构建指令
+
+...
+
+## 2. Foobar 构建
+
+### 构建环境
+
+- 操作系统内核及架构: <!-- POSIX 兼容系统请贴出 `uname -srm` 运行结果，Windows 系统请贴出 `cmd /c ver` 运行结果 -->
+- 语言版本: <!-- 参见下文 “获取工具链版本”一节，若有多个语言应全部标注 -->
+- 包管理器及构建工具版本: <!-- 参见下文 “获取工具链版本”一节，若有多个语言应全部标注 -->
+
+### 构建指令
+
+...
+```
+
+### 获取工具链版本
+
+#### 语言
+
+- Python: `python --version`
+- GCC: `gcc --version | head -n 1`
+- LLVM/Clang: `clang --version`
+- Node: `node --version`
+- Java: `java --version`
+- Rust: `rustc --version`
+- Zig: `zig version`
+- PHP: `php --version`
+- ...
+
+#### 包管理器及构建工具
+
+- CMake: `cmake --version`
+- GNU Make: `make --version`
+- Just: `just --version`
+- Ninja: `ninja --version`
+- uv: `uv self version`
+- pdm: `pdm --version`
+- pip: `pip --version`
+- poetry: `poetry --version`
+- npm: `npm --version`
+- pnpm: `pnpm --version`
+- yarn: `yarn --version`
+- ...
 
 ## 题解提交规范
 
