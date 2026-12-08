@@ -52,6 +52,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| Click the Circles Again | Hard | [Link](challenges/misc/click-the-circles-again) | Luminoria |
 | Refresh Shortcut | Easy | [Link](challenges/misc/refresh-shortcut) | Luminoria |
 
 ### OSINT
