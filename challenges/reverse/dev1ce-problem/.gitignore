@@ -1,0 +1,35 @@
+# ---- 构建产物 ----
+source/build/
+source/.cache/
+source/third_party/sdl2/
+*.o
+*.obj
+*.a
+*.dll
+*.exe
+# 交付物（exe 是构建产物，但必须随仓库交付）
+!attachments/dev1ceProblem.exe
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# ---- 临时/编辑器/系统 ----
+_probe/
+tmp/
+*.log.tmp
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- 内部材料（不提交）----
+writeup/hints.md
+writeup/ida/
+source/DESIGN.md
