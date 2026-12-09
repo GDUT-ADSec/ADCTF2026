@@ -3,12 +3,8 @@ set -e
 
 ulimit -c 0 2>/dev/null || true
 
-FLAG="$A1CTF_FLAG"
-if [ -z "$FLAG" ]; then
-    FLAG='flag{local_test_flag}'
-fi
-
-printf '%s\n' "$FLAG" > /flag
+# 平台通过 A1CTF_FLAG 注入每队独立的 flag
+printf '%s\n' "$A1CTF_FLAG" > /flag
 chmod 400 /flag
 chown root:root /flag 2>/dev/null || true
 

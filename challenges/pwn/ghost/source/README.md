@@ -8,14 +8,14 @@
 docker build -f source/Dockerfile -t adctf2026/pwn-ghost .
 ```
 
-构建上下文为题目根目录：`source/` 提供源码，`attachments/` 提供固定 libc。
+构建上下文为题目根目录：`source/` 提供源码，`attachments/` 提供固定 libc 和构建产物。
 
 ## 2. ghost 构建
 
 ### 构建环境
 
-- 操作系统内核及架构: Linux x86_64 (Ubuntu 22.04)
-- GCC: gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+- 操作系统内核及架构: Linux x86_64 (Ubuntu 24.04)
+- GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 
 ### 构建指令
 
@@ -30,4 +30,4 @@ patchelf --set-interpreter ./ld-linux-x86-64.so.2 \
          --set-rpath . ./ghost
 ```
 
-`ghost` 属于可重现构建附件，不入库，随 Pull Request 附件提供给选手。
+构建产物 `ghost` 放在 `attachments/ghost`，和固定 libc 一起由 Git LFS 管理，供选手下载；镜像构建时从源码重新编译。
