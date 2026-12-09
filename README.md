@@ -70,7 +70,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| draft | Hard | [Link](challenges/pwn/draft) | LAIANDI |
+| draft | Hard | [Link](challenges/pwn/draft) | LAD |
 
 ### Reverse
 
