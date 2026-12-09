@@ -15,7 +15,7 @@ $ checksec --file=badge
     PIE:        No PIE (0x400000)
 ```
 
-附件没 strip、也没开 PIE，找到那段代码后地址可以直接用；栈上没有 canary，输入也能覆盖返回地址。
+附件没 strip、也没开 PIE，找到那段代码后地址可以直接用；栈上没有 canary，输入也能覆盖返回地址
 
 正常运行一下：
 
@@ -31,11 +31,10 @@ $ checksec --file=badge
 打印完成。
 ```
 
-输入 `Alice` 就原样打印，暂时看不出问题。
+输入 `Alice` 就原样打印，暂时看不出问题
 
 ![checksec](images/01-checksec.png)
 
-*图 1：checksec，Partial RELRO、No PIE*
 
 `strings` 能直接搜到命令字符串：
 
@@ -44,19 +43,17 @@ $ strings -tx badge | grep 'cat /flag'
    2008 cat /flag
 ```
 
-附件被 strip 过，函数名没了。我沿着字符串地址 `0x2008` 找引用，定位到 `0x401176`：
+附件被 strip 过，函数名没了，我沿着字符串地址 `0x2008` 找引用，定位到 `0x401176`：
 
 ![backdoor](images/02-backdoor.png)
 
-*图 2：gdb 里 backdoor 的反汇编（`x/8i 0x401176`）*
 
 Ghidra 里那个函数就是一句 `system("cat /flag")`，后面跟一个 `exit(0)`：
 
 ![backdoor-ghidra](images/02b-backdoor-ghidra.png)
 
-*图 3：`FUN_00401176`*
 
-目标函数地址是 `0x401176`。再看 `main` 读输入的地方：
+目标函数地址是 `0x401176`，再看 `main` 读输入的地方：
 
 ```asm
 pwndbg> disassemble 0x4011da,0x401240
@@ -71,7 +68,7 @@ pwndbg> disassemble 0x4011da,0x401240
    0x0000000000401234:	call   0x401060 <read@plt>
 ```
 
-`read` 往 `rbp-0x20` 写最多 `0x100` 字节。saved rbp 占 8 字节，从 `buf` 开始数 40 字节正好到返回地址。
+`read` 往 `rbp-0x20` 写最多 `0x100` 字节，saved rbp 占 8 字节，从 `buf` 开始数 40 字节正好到返回地址
 
 用 cyclic 再确认一次：
 
@@ -82,7 +79,6 @@ $ pwn cyclic -l 0x6161616c6161616b
 
 ![offset](images/03-offset.png)
 
-*图 4：偏移 40*
 
 payload 是 40 字节填充，再接 backdoor 地址：
 
@@ -117,6 +113,5 @@ flag{local_test_flag}
 
 ![getshell](images/04-getshell.png)
 
-*图 5：拿到 flag*
 
-「姓名长度超出打印区域」是程序原本的提示。函数返回时已经跳到 `0x401176`，执行完 `cat /flag` 就退出了。
+「姓名长度超出打印区域」是程序原本的提示，函数返回时已经跳到 `0x401176`，执行完 `cat /flag` 就退出了
