@@ -4,4 +4,4 @@ ADCTF 现场要挂横幅，LADD 用社团的横幅生成器写标题，手滑加
 
 > 难度: Normal
 
-> 出题人: LAIANDI
+> 出题人: LAD

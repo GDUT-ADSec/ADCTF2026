@@ -70,7 +70,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| banner | Normal | [Link](challenges/pwn/banner) | LAIANDI |
+| banner | Normal | [Link](challenges/pwn/banner) | LAD |
 
 ### Reverse
 
