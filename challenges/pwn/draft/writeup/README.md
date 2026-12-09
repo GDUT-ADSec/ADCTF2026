@@ -17,7 +17,6 @@ $ checksec --file=draft
 
 ![checksec](images/01-checksec.png)
 
-*图 1*
 
 正常输入会提示校验通过，超过 0x40 字节时，它改走诊断分支，把缓冲区前 0x40 字节写出来，再输出换行：
 
@@ -44,7 +43,6 @@ Ghidra 里这个函数长这样：
 
 ![vuln](images/02-vuln-ghidra.png)
 
-*图 2：Ghidra 里 vuln，`read` 能读 0x200，缓冲区只有 0x40*
 
 `local_58` 是缓冲区，`local_10` 是 `read` 的返回值
 超过 0x40 走 else，`write(1, buf, 0x40)` 之后再补一个换行
@@ -66,9 +64,9 @@ pwndbg> disassemble vuln
 End of assembler dump.
 ```
 
-因此偏移按栈上的地址算：`buf` 到 saved rbp 是 0x50，再加 8 字节 saved rbp，到返回地址一共 88 字节。这里不能直接拿源码里的数组长度 0x40 来算
+因此偏移按栈上的地址算：`buf` 到 saved rbp 是 0x50，再加 8 字节 saved rbp，到返回地址一共 88 字节，这里不能直接拿源码里的数组长度 0x40 来算
 
-`execve` 被 seccomp 直接拦截，不能用常见的 `system("/bin/sh")`。程序也没有 `system` 符号：
+`execve` 被 seccomp 直接拦截，不能用常见的 `system("/bin/sh")`，程序也没有 `system` 符号：
 
 ```
 pwndbg> p system
@@ -84,7 +82,7 @@ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
 
 所以这里直接用 `open`、`read`、`write` 把 `/flag` 读出来
 
-`open`、`read`、`write` 的地址在 libc 里，先从 GOT 读出 `puts` 的运行时地址，再算 libc 基址。这里用 ROP 调 `write(1, puts@got, 8)`；不用 `puts` 输出地址，是因为它会在空字节处停，`write` 则固定写 8 字节
+`open`、`read`、`write` 的地址在 libc 里，先从 GOT 读出 `puts` 的运行时地址，再算 libc 基址，这里用 ROP 调 `write(1, puts@got, 8)`；不用 `puts` 输出地址，是因为它会在空字节处停，`write` 则固定写 8 字节
 
 ```
 padding(88) + pop_rdi + 1
@@ -116,9 +114,8 @@ pwndbg> got
 
 ![gadget](images/03-gadget.png)
 
-*图 3：draft 的 GOT，puts 在 0x404000*
 
-诊断文本后面固定跟着 0x40 字节和一个换行。先把它们读掉，接下来的 8 字节才是 `puts` 地址：
+诊断文本后面固定跟着 0x40 字节和一个换行，先把它们读掉，接下来的 8 字节才是 `puts` 地址：
 
 ```python
 io.recvuntil("[诊断] 超出缓冲区，校验失败，转储现场：".encode())
@@ -130,9 +127,8 @@ libc.address = leak - libc.symbols['puts']
 
 ![leak](images/04-leak.png)
 
-*图 4*
 
-有了 libc 基址，第二次输入就能搭读文件的链：先用 `read` 把 `/flag\0` 写到 `.bss` 的 `0x404800`，再 `open` 它。容器里 `open` 返回 fd 3，后两次调用分别把文件内容读进这块缓冲区、写到 stdout
+有了 libc 基址，第二次输入就能搭读文件的链：先用 `read` 把 `/flag\0` 写到 `.bss` 的 `0x404800`，再 `open` 它，容器里 `open` 返回 fd 3，后两次调用分别把文件内容读进这块缓冲区、写到 stdout
 
 ```
 padding(88)
@@ -227,6 +223,5 @@ flag{local_test_flag}
 
 ![getshell](images/05-getshell.png)
 
-*图 5*
 
 第一轮链尾跳回 `main`，否则泄完 `puts` 后程序就退出了，第二轮 ORW 没有输入机会
