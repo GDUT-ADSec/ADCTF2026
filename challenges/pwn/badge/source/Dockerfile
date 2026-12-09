@@ -7,8 +7,9 @@ RUN apt-get update && \
 RUN useradd -m -s /bin/bash ctf
 WORKDIR /home/ctf
 
-COPY badge /home/ctf/badge
-COPY entrypoint.sh /entrypoint.sh
+# 构建产物由 attachments/badge 提供（Git LFS）
+COPY attachments/badge /home/ctf/badge
+COPY source/entrypoint.sh /entrypoint.sh
 RUN chmod +x /home/ctf/badge /entrypoint.sh
 
 EXPOSE 10001

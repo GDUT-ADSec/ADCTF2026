@@ -2,3 +2,6 @@
 core
 core.*
 *.log
+
+# 构建产物作为附件上传，不入库
+badge
