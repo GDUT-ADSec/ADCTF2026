@@ -7,8 +7,9 @@ RUN apt-get update && \
 RUN useradd -m -s /bin/bash ctf
 WORKDIR /home/ctf
 
-COPY bastion /home/ctf/bastion
-COPY entrypoint.sh /entrypoint.sh
+# 构建产物由 attachments/bastion 提供（Git LFS）
+COPY attachments/bastion /home/ctf/bastion
+COPY source/entrypoint.sh /entrypoint.sh
 RUN chmod +x /home/ctf/bastion /entrypoint.sh
 
 EXPOSE 10003
