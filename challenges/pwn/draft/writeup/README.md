@@ -1,8 +1,6 @@
 # draft 题解
 
-输入超过 0x40 字节后，draft 会打印缓冲区内容再返回。这个输出看着像诊断信息，后面泄漏 `puts` 时正好能用上。
-
-附件的保护如下：
+先看保护：
 
 ```
 $ checksec --file=draft
@@ -15,23 +13,23 @@ $ checksec --file=draft
     Stripped:   No
 ```
 
-地址没有 PIE 随机化，`vuln`、GOT 和 gadget 都能按固定地址使用；栈上也没有 canary。后面还要注意 `setup_seccomp` 对系统调用的限制。
+地址没有 PIE 随机化，`vuln`、GOT 和 gadget 都能按固定地址使用；栈上也没有 canary，后面还要注意 `setup_seccomp` 对系统调用的限制
 
 ![checksec](images/01-checksec.png)
 
 *图 1*
 
-正常输入会提示校验通过。超过 0x40 字节时，它改走诊断分支，把缓冲区前 0x40 字节写出来，再输出换行：
+正常输入会提示校验通过，超过 0x40 字节时，它改走诊断分支，把缓冲区前 0x40 字节写出来，再输出换行：
 
 ```
 笔记 v0.9  ·  离线 · 单文件
-每次保存都会自动做一次内容校验。
+每次保存都会自动做一次内容校验
 
 要记点什么？写完回车保存：
 note> 买牛奶
 
 [保存] 已写入 ./notes/draft.note
-[诊断] 校验通过，草稿已归档。
+[诊断] 校验通过，草稿已归档
 ```
 
 ```
@@ -48,9 +46,10 @@ Ghidra 里这个函数长这样：
 
 *图 2：Ghidra 里 vuln，`read` 能读 0x200，缓冲区只有 0x40*
 
-`local_58` 是缓冲区，`local_10` 是 `read` 的返回值。超过 0x40 走 else，`write(1, buf, 0x40)` 之后再补一个换行。
+`local_58` 是缓冲区，`local_10` 是 `read` 的返回值
+超过 0x40 走 else，`write(1, buf, 0x40)` 之后再补一个换行
 
-源码里 `buf` 是 0x40 字节。实际栈帧里它从 `rbp-0x50` 开始，`read` 的返回值放在 `rbp-0x8`：
+源码里 `buf` 是 0x40 字节，实际栈帧里它从 `rbp-0x50` 开始，`read` 的返回值放在 `rbp-0x8`：
 
 ```
 pwndbg> disassemble vuln
@@ -67,7 +66,7 @@ pwndbg> disassemble vuln
 End of assembler dump.
 ```
 
-因此偏移按栈上的地址算：`buf` 到 saved rbp 是 0x50，再加 8 字节 saved rbp，到返回地址一共 88 字节。这里不能直接拿源码里的数组长度 0x40 来算。
+因此偏移按栈上的地址算：`buf` 到 saved rbp 是 0x50，再加 8 字节 saved rbp，到返回地址一共 88 字节。这里不能直接拿源码里的数组长度 0x40 来算
 
 `execve` 被 seccomp 直接拦截，不能用常见的 `system("/bin/sh")`。程序也没有 `system` 符号：
 
@@ -83,9 +82,9 @@ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execve, 0, 1),
 BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
 ```
 
-所以这里直接用 `open`、`read`、`write` 把 `/flag` 读出来。
+所以这里直接用 `open`、`read`、`write` 把 `/flag` 读出来
 
-`open`、`read`、`write` 的地址在 libc 里，先从 GOT 读出 `puts` 的运行时地址，再算 libc 基址。这里用 ROP 调 `write(1, puts@got, 8)`；不用 `puts` 输出地址，是因为它会在空字节处停，`write` 则固定写 8 字节。
+`open`、`read`、`write` 的地址在 libc 里，先从 GOT 读出 `puts` 的运行时地址，再算 libc 基址。这里用 ROP 调 `write(1, puts@got, 8)`；不用 `puts` 输出地址，是因为它会在空字节处停，`write` 则固定写 8 字节
 
 ```
 padding(88) + pop_rdi + 1
@@ -133,7 +132,7 @@ libc.address = leak - libc.symbols['puts']
 
 *图 4*
 
-有了 libc 基址，第二次输入就能搭读文件的链：先用 `read` 把 `/flag\0` 写到 `.bss` 的 `0x404800`，再 `open` 它。容器里 `open` 返回 fd 3，后两次调用分别把文件内容读进这块缓冲区、写到 stdout。
+有了 libc 基址，第二次输入就能搭读文件的链：先用 `read` 把 `/flag\0` 写到 `.bss` 的 `0x404800`，再 `open` 它。容器里 `open` 返回 fd 3，后两次调用分别把文件内容读进这块缓冲区、写到 stdout
 
 ```
 padding(88)
@@ -157,7 +156,7 @@ padding(88)
 + exit
 ```
 
-路径要发 6 个字节 `/flag\x00`，不能用 `sendline`，否则换行也会进文件名。第二次溢出同样会先打印 0x40 字节；脚本把这段输出读完后，才发送路径。
+路径要发 6 个字节 `/flag\x00`，不能用 `sendline`，否则换行也会进文件名，而且第二次溢出同样会先打印 0x40 字节；脚本把这段输出读完后，才发送路径
 
 完整 exp：
 
@@ -230,4 +229,4 @@ flag{local_test_flag}
 
 *图 5*
 
-第一轮链尾跳回 `main`，否则泄完 `puts` 后程序就退出了，第二轮 ORW 没有输入机会。
+第一轮链尾跳回 `main`，否则泄完 `puts` 后程序就退出了，第二轮 ORW 没有输入机会
