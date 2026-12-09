@@ -111,7 +111,7 @@ $ docker build -t <your_image_tag_here> .
 随后通过以下指令运行 Docker 容器（注意替换）
 
 ```bash
-$ docker run --name <your_container_name_here> -e "A1CTF_FLAG=<your_flag_here>" -P --rm -it <your_image_tag_here>
+$ docker run --name <your_container_name_here> -e "FLAG=<your_flag_here>" -P --rm -it <your_image_tag_here>
 ```
 
 运行容器后可通过以下指令查看端口映射信息
