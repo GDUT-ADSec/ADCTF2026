@@ -30,4 +30,4 @@ patchelf --set-interpreter ./ld-linux-x86-64.so.2 \
          --set-rpath . ./ghost
 ```
 
-构建产物 `ghost` 放在 `attachments/ghost`，和固定 libc 一起由 Git LFS 管理，供选手下载；镜像构建时从源码重新编译。
+构建产物 `ghost` 放在 `attachments/ghost`，和固定 libc 一起由 Git LFS 管理，供选手下载；镜像直接使用该产物，保证与选手拿到的文件一致。
