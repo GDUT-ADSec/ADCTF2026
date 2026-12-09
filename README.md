@@ -70,7 +70,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| badge | Easy | [Link](challenges/pwn/badge) | LAIANDI |
+| badge | Easy | [Link](challenges/pwn/badge) | LAD |
 
 ### Reverse
 
