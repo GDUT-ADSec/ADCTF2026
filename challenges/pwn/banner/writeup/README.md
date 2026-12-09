@@ -12,7 +12,7 @@ $ checksec --file=banner
     Stripped:   No
 ```
 
-这里用得上的是 Partial RELRO 和 No PIE：`printf@got` 可写，地址也固定。符号没被 strip，调试时能直接看到 `main`。
+这里用得上的是 Partial RELRO 和 No PIE：`printf@got` 可写，地址也固定，符号没被 strip，调试时能直接看到 `main`。
 
 程序先收标题，再收署名：
 
@@ -45,7 +45,7 @@ ADCTF 横幅生成器 v0.4
 0x7ffc1234.0x100.0x7f...
 ```
 
-输入被当成格式串处理了。Ghidra 里能看到两次 `printf` 都直接用了用户输入：
+输入被当成格式串处理了，Ghidra 里能看到两次 `printf` 都直接用了用户输入：
 
 ![main](images/02-main-ghidra.png)
 
