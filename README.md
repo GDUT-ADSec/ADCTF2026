@@ -70,7 +70,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| ghost | Expert | [Link](challenges/pwn/ghost) | LAIANDI |
+| ghost | Expert | [Link](challenges/pwn/ghost) | LAD |
 
 ### Reverse
 
