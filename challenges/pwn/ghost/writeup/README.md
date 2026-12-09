@@ -1,6 +1,6 @@
 # ghost 题解
 
-复制槽位 0 到 1，再删掉 1，槽位 0 仍能读到内容。两个槽位共用同一块堆数据，删除副本时只清了副本自己的结构体。
+依旧拿到先checksec
 
 ```
 $ checksec --file=ghost
@@ -12,7 +12,7 @@ $ checksec --file=ghost
     RUNPATH:    b'.'
 ```
 
-PIE 开着，堆和程序地址都不能照搬本地值；Full RELRO 下 GOT 也不能写。利用过程中得先从程序拿到 heap 和 libc 地址。
+PIE 开着，堆和程序地址都不能照搬本地值；Full RELRO 下 GOT 也不能写，利用过程中得先从程序拿到 heap 和 libc 地址
 
 启动时它会报槽位和便签大小：
 
@@ -55,7 +55,7 @@ PIE 开着，堆和程序地址都不能照搬本地值；Full RELRO 下 GOT 也
 hello
 ```
 
-删掉槽位 1 后，槽位 0 仍然指着刚释放的 chunk。这个旧指针既能读 tcache 数据，也能在后面改写它。
+删掉槽位 1 后，槽位 0 仍然指着刚释放的 chunk。这个旧指针既能读 tcache 数据，也能在后面改写它
 
 ![checksec](images/01-checksec.png)
 
@@ -73,17 +73,17 @@ struct note {
 };
 ```
 
-`magic` 值是 `0x4753544e`，用于标记有效槽位。
+`magic` 值是 `0x4753544e`，用于标记有效槽位
 
-Ghidra 里的复制函数只搬这些字段：
+Ghidra 看看：
 
 ![dup](images/04-dup-ghidra.png)
 
 *图 2：Ghidra 里复制（`FUN_0010222d`），48 字节结构体直接搬过去，没有任何 malloc*
 
-复制时，程序把结构体字段照搬到目标槽位，其中 `data` 只是一个指针，没有复制它指向的内容。于是两个槽位共用同一块堆内存。
+复制时，程序把结构体字段照搬到目标槽位，其中 `data` 只是一个指针，没有复制它指向的内容，两个槽位共用同一块堆内存
 
-删除时会释放数据，再清理当前槽位：
+删除时会释放数据再清理当前槽位：
 
 ```c
 free(notes[i].data);
@@ -97,7 +97,7 @@ memset(&notes[i], 0, sizeof(notes[i]));
 
 *图 3：Ghidra 里查看（`FUN_00101f85`），`write` 的第三个参数是 size*
 
-`show` 用 `write(1, data, size)` 输出内容，不会在 `\x00` 停下；释放后的 `fd` 也能完整读出来。
+`show` 用 `write(1, data, size)` 输出内容，不会在 `\x00` 停下；释放后的 `fd` 也能完整读出来
 
 释放后，chunk 开头变成 tcache 的 `fd`，并按 safe-linking 编码：
 
@@ -111,7 +111,8 @@ fd = next ^ (chunk 地址 >> 12)
 chunk1->fd = chunk0 ^ (chunk1 >> 12)
 ```
 
-这次分配中，两块 chunk 分别在 `heap+0x2a0` 和 `heap+0x2d0`，同处一页。将第二个输出与第一个输出异或即可还原 chunk0，再加 `0x30` 得到 chunk1：
+这次分配中，两块 chunk 分别在 `heap+0x2a0` 和 `heap+0x2d0`，同处一页
+将第二个输出与第一个输出异或即可还原 chunk0，再加 `0x30` 得到 chunk1：
 
 ```python
 mangled = u64(show(0, 0x20)[:8])
@@ -146,7 +147,8 @@ dup(14, 20)
 dele(20)          # 第 8 个进 unsorted bin
 ```
 
-先把 chunk 全部分配完再释放。若边分配边释放，后续 `malloc` 会复用 tcache 里的 chunk，第 8 个就不会按预期进入 unsorted bin。
+先把 chunk 全部分配完再释放
+若边分配边释放，后续 `malloc` 会复用 tcache 里的 chunk，第 8 个就不会按预期进入 unsorted bin
 
 头 16 字节是 `[fd][bk]`，都指向 `main_arena + 0x60`：
 
@@ -154,13 +156,13 @@ dele(20)          # 第 8 个进 unsorted bin
 libc_base = u64(show(14, 0x100)[:8]) - 0x21ace0
 ```
 
-`0x21ace0` 是附件这份 libc 的偏移，用 gdb 查看 `main_arena` 可以确认。
+`0x21ace0` 是附件这份 libc 的偏移，用 gdb 查看 `main_arena` 可以确认
 
 ![leak](images/02-leak.png)
 
 *图 4*
 
-拿到 libc 基址后，我把 tcache 链改到 `_IO_list_all`，让程序退出时处理伪造的 `FILE`。
+拿到 libc 基址后，我把 tcache 链改到 `_IO_list_all`，让程序退出时处理伪造的 `FILE`
 
 退出时，`_IO_cleanup` 会遍历 `_IO_list_all`。伪造的 `FILE` 满足下面的检查后会进入 `_IO_OVERFLOW`：
 
@@ -180,7 +182,7 @@ Dump of assembler code for function _IO_wdoallocbuf:
    0x0000000000083b5b <+43>:	call   QWORD PTR [rax+0x68]
 ```
 
-`0xa0` 取出 `_wide_data`，`0xe0` 取出宽字符 vtable，调用目标在偏移 `0x68`。我把这个位置填成 `system`；调用时 `rdi` 还是 `FILE *`，所以把 `_flags` 开头布置成 `"  sh;"`，就能让它执行 shell 命令。
+`0xa0` 取出 `_wide_data`，`0xe0` 取出宽字符 vtable，调用目标在偏移 `0x68`。把这个位置填成 `system`；调用时 `rdi` 还是 `FILE *`，所以把 `_flags` 开头布置成 `"  sh;"`，就能让它执行 shell 命令。
 
 伪造结构里需要填的 `_IO_FILE` 字段：
 
@@ -208,7 +210,7 @@ add(5, 0xF8, b"W" * 0xF8)
 add(6, 0x80, b"V" * 0x80)
 ```
 
-这三块必须在 unsorted bin 泄漏前分配。否则 `malloc(0xE0)` 可能从刚释放的 `0x110` chunk 切空间，前面算好的地址就变了。
+这三块必须在 unsorted bin 泄漏前分配。否则 `malloc(0xE0)` 可能从刚释放的 `0x110` chunk 切空间，前面算好的地址就变了
 
 `tcache[0x30]` 里还剩 chunk1 和 chunk0 两项。把 chunk1 的 `fd` 改成 `_IO_list_all` 后，先分配一次取出 chunk1，下一次分配就会写到 `_IO_list_all`：
 
@@ -220,7 +222,7 @@ add(25, 0x20, p64(fake_file) + p64(0) * 3)  # 落到 _IO_list_all
 
 `_IO_list_all` 是 16 字节对齐的，tcache 的 `aligned_OK` 检查能过。第二次 `add` 的 `read` 直接写在 `_IO_list_all` 上，后面 0x18 字节原本就是 0，一起写 0 不影响。
 
-菜单选 12 退出，触发前面这段清理流程。
+菜单选 12 退出，触发前面这段清理流程
 
 完整 exp：
 
