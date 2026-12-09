@@ -14,8 +14,8 @@ docker build -f source/Dockerfile -t adctf2026/pwn-banner .
 
 ### 构建环境
 
-- 操作系统内核及架构: Linux x86_64 (Ubuntu 22.04)
-- GCC: gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+- 操作系统内核及架构: Linux x86_64 (Ubuntu 24.04)
+- GCC: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 
 ### 构建指令
 
