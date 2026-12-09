@@ -4,4 +4,4 @@ LADD 在 GitHub 上淘的插件加载器，群里用了半年没人出事，READ
 
 > 难度: Easy
 
-> 出题人: LAIANDI
+> 出题人: LAD
