@@ -70,7 +70,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| bastion | Normal | [Link](challenges/pwn/bastion) | LAIANDI |
+| bastion | Normal | [Link](challenges/pwn/bastion) | LAD |
 
 ### Reverse
 
