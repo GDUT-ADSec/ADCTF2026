@@ -4,7 +4,6 @@ checksec起手：
 
 ![checksec](images/01-checksec.png)
 
-*图 1*
 
 启动后会等我们输入插件：
 
@@ -29,17 +28,15 @@ github.com/laozhang/plugin-loader
 
 ![mmap](images/02-mmap.png)
 
-*图 2：gdb 里 main 的 mmap / read / xor*
 
 `mmap` 的 `prot = 0x7`，读、写、执行都给；`read` 最多读 `0x20 = 32` 字节；最后 `call *%rax` 跳到那块内存
 
 ![main](images/03-main-ghidra.png)
 
-*图 3：Ghidra 里 main（`FUN_004011b9`），mmap → read → xor 0x42 → `(*__buf)()`*
 
 虽然栈和堆开着 NX，程序申请的这页内存却是 RWX；最后的间接调用会直接跳到它
 
-输入还要先做编码。`read` 之后，程序逐字节异或 `0x42`：
+输入还要先做编码，`read` 之后，程序逐字节异或 `0x42`：
 
 ```
 pwndbg> x/4i 0x401292
@@ -53,7 +50,6 @@ pwndbg> x/4i 0x401292
 
 ![truncated](images/04-truncated.png)
 
-*图 4：48 字节的 shellcraft 被截断*
 
 换成 23 字节的 `execve("/bin/sh", NULL, NULL)`：
 
@@ -115,5 +111,4 @@ flag{local_test_flag}
 
 ![getshell](images/05-getshell.png)
 
-*图 5：23 字节版本跑通*
 
