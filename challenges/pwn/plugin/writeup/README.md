@@ -1,6 +1,6 @@
 # plugin 题解
 
-提示里写着插件最多 32 字节。看 `main` 后能确认，程序会把输入解码，再跳到这段内存执行。
+checksec起手：
 
 ![checksec](images/01-checksec.png)
 
@@ -23,7 +23,7 @@ github.com/laozhang/plugin-loader
 执行完毕。
 ```
 
-提示里的「已解码」很关键：发送的字节会先变换，再被执行。
+提示里的「已解码」很关键：发送的字节会先变换，再被执行
 
 在 gdb 里看 `main`，先申请一页内存，再从 stdin 读入数据：
 
@@ -31,13 +31,13 @@ github.com/laozhang/plugin-loader
 
 *图 2：gdb 里 main 的 mmap / read / xor*
 
-`mmap` 的 `prot = 0x7`，读、写、执行都给；`read` 最多读 `0x20 = 32` 字节；最后 `call *%rax` 跳到那块内存。
+`mmap` 的 `prot = 0x7`，读、写、执行都给；`read` 最多读 `0x20 = 32` 字节；最后 `call *%rax` 跳到那块内存
 
 ![main](images/03-main-ghidra.png)
 
 *图 3：Ghidra 里 main（`FUN_004011b9`），mmap → read → xor 0x42 → `(*__buf)()`*
 
-虽然栈和堆开着 NX，程序申请的这页内存却是 RWX；最后的间接调用会直接跳到它。
+虽然栈和堆开着 NX，程序申请的这页内存却是 RWX；最后的间接调用会直接跳到它
 
 输入还要先做编码。`read` 之后，程序逐字节异或 `0x42`：
 
@@ -49,7 +49,7 @@ pwndbg> x/4i 0x401292
    0x40129e:	add    DWORD PTR [rbp-0x4],0x1
 ```
 
-所以发送前把 shellcode 也异或 `0x42`，程序解码后就还原成原始指令。长度上限是 32 字节；pwntools 的 `shellcraft.sh()` 有 48 字节，后半段收不到，执行时会崩。
+所以发送前把 shellcode 也异或 `0x42`，程序解码后就还原成原始指令，长度上限是 32 字节；pwntools 的 `shellcraft.sh()` 有 48 字节，后半段收不到，执行时会崩
 
 ![truncated](images/04-truncated.png)
 
@@ -72,7 +72,7 @@ shellcode = (
 )
 ```
 
-`push rsp; pop rdi` 让 `rdi` 指向栈上的 `//bin/sh`，比 `mov rdi, rsp` 少一个字节，刚好把 shellcode 压进 32 字节限制。
+`push rsp; pop rdi` 让 `rdi` 指向栈上的 `//bin/sh`，比 `mov rdi, rsp` 少一个字节，刚好把 shellcode 压进 32 字节限制
 
 exp 里用同一段 23 字节 shellcode，发送前异或 `0x42`：
 
