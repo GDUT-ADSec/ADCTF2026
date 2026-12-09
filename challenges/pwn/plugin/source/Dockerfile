@@ -7,8 +7,9 @@ RUN apt-get update && \
 RUN useradd -m -s /bin/bash ctf
 WORKDIR /home/ctf
 
-COPY plugin /home/ctf/plugin
-COPY entrypoint.sh /entrypoint.sh
+# 构建产物由 attachments/plugin 提供（Git LFS）
+COPY attachments/plugin /home/ctf/plugin
+COPY source/entrypoint.sh /entrypoint.sh
 RUN chmod +x /home/ctf/plugin /entrypoint.sh
 
 EXPOSE 10002
