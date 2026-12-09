@@ -1,4 +1,1 @@
 /challenges/*/*/attachments/** filter=lfs diff=lfs merge=lfs -text
-
-# 写题 WP 中的配图按普通 Git 对象保存，不进 LFS（仅 attachments 目录使用 LFS）
-/challenges/*/*/writeup/** !filter !diff !merge
