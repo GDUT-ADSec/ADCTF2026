@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t("gate.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("gate.title") }} <small class="muted">{{ total }}</small></h1>
+  <p class="muted">{{ t("gate.note") }}</p>
+  {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.time") }}</th><th>{{ t("col.ip") }}</th><th>{{ t("col.codeLen") }}</th>
+        <th>{{ t("col.codeHash") }}</th><th>{{ t("col.resultShort") }}</th><th>{{ t("col.platformId") }}</th><th>{{ t("col.error") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td>{{ r.ip or t("common.dash") }}</td>
+            <td>{{ r.code_len }}</td>
+            <td class="mono">{{ r.code_hash or t("common.dash") }}</td>
+            <td>{% if r.success %}<span class="badge ok">{{ t("common.ok") }}</span>{% else %}<span class="badge bad">{{ t("common.fail") }}</span>{% endif %}</td>
+            <td>{{ r.platform_id or t("common.dash") }}</td>
+            <td>{{ r.error or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("gate.empty") }}</p>{% endif %}
+  {% include "pagination.html" %}
+{% endblock %}

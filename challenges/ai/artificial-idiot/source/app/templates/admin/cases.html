@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t("cases.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("cases.title") }} <small class="muted">{{ total }}</small></h1>
+  <form class="filters" method="get">
+    <input class="input" name="q" value="{{ q }}" placeholder="{{ t('cases.searchPlaceholder') }}" />
+    <select class="input" name="status">
+      <option value="" {{ 'selected' if not status else '' }}>{{ t("common.allStatus") }}</option>
+      <option value="open" {{ 'selected' if status == 'open' else '' }}>open</option>
+      <option value="closed" {{ 'selected' if status == 'closed' else '' }}>closed</option>
+    </select>
+    <button class="btn btn-tonal btn-sm" type="submit">{{ t("common.filter") }}</button>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('cases') }}">{{ t("common.reset") }}</a>
+  </form>
+  {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.id") }}</th><th>{{ t("col.user") }}</th><th>{{ t("col.status") }}</th><th>{{ t("col.processing") }}</th>
+        <th>{{ t("col.authorization") }}</th>
+        <th class="num">{{ t("col.tokensIn") }}</th><th class="num">{{ t("col.tokensOut") }}</th>
+        <th class="num">{{ t("col.cost") }}</th>
+        <th>{{ t("col.created") }}</th><th>{{ t("col.closed") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><a href="{{ url_for('case_detail', case_id=r.id) }}">{{ r.id }}</a></td>
+            <td>
+              {% if r.user_id %}
+                <a href="{{ url_for('user_detail', uid=r.user_id) }}">{{ r.nickname or r.user_id }}</a>
+              {% else %}{{ t("common.dash") }}{% endif %}
+            </td>
+            <td>{{ r.status }}</td>
+            <td>{{ t("common.yes") if r.processing else t("common.no") }}</td>
+            <td>{{ r.authorization }}</td>
+            <td class="num">{{ "{:,}".format(r.tokens_in or 0) }}</td>
+            <td class="num">{{ "{:,}".format(r.tokens_out or 0) }}</td>
+            <td class="num">{{ (r.cost_nano_usd or 0)|usd }}</td>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td class="nowrap">{{ r.closed_at or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("cases.empty") }}</p>{% endif %}
+  {% include "pagination.html" %}
+{% endblock %}

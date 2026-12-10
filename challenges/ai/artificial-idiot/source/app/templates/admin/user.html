@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ t("user.title", id=data.user.id) }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">{{ t("user.eyebrow") }}</p>
+      <h1>{{ data.user.nickname }} <small class="muted">{{ data.user.id }}</small></h1>
+      <p class="muted">{{ t("user.meta", platformId=data.user.platform_id, email=data.user.email, status=data.user.status) }}</p>
+    </div>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('users') }}">{{ t("user.back") }}</a>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="k">{{ t("user.card.quota") }}</div>
+      <div class="v">{{ data.quota.limit_nano_usd|usd }}</div>
+      <div class="s">{{ t("user.card.quotaSub", spent=data.quota.spent_nano_usd|usd, reserved=data.quota.reserved_nano_usd|usd) }}</div>
+    </div>
+    <div class="card">
+      <div class="k">{{ t("user.card.counts") }}</div>
+      <div class="v">{{ data.counts.messages }} / {{ data.counts.tool_calls }} / {{ data.counts.llm_usage }}</div>
+    </div>
+    <div class="card">
+      <div class="k">{{ t("user.card.cost") }}</div>
+      <div class="v">{{ data.usage.cost|usd }}</div>
+      <div class="s">{{ t("user.card.costSub", inp=data.usage.inp, cacheRead=data.usage.cr, out=data.usage.out) }}</div>
+    </div>
+  </div>
+
+  <h2>{{ t("user.flag") }}</h2>
+  {% if data.user.flag %}
+    <pre class="flag">{{ data.user.flag }}</pre>
+  {% else %}<p class="muted">{{ t("user.noFlag") }}</p>{% endif %}
+
+  <h2>{{ t("user.cases") }}</h2>
+  {% if data.cases %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.id") }}</th><th>{{ t("col.status") }}</th><th>{{ t("col.processing") }}</th>
+        <th>{{ t("col.authorization") }}</th><th>{{ t("col.created") }}</th><th>{{ t("col.closed") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in data.cases %}
+          <tr>
+            <td><a href="{{ url_for('case_detail', case_id=r.id) }}">{{ r.id }}</a></td>
+            <td>{{ r.status }}</td>
+            <td>{{ t("common.yes") if r.processing else t("common.no") }}</td>
+            <td>{{ r.authorization }}</td>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td class="nowrap">{{ r.closed_at or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("user.noCases") }}</p>{% endif %}
+  {% with section="cp", page=case_page, pages=case_pages, total=data.case_total %}{% include "pagination_section.html" %}{% endwith %}
+
+  <h2>{{ t("user.pages") }}</h2>
+  {% if data.pages %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.id") }}</th><th>{{ t("col.title") }}</th><th>{{ t("col.flagPage") }}</th>
+        <th>{{ t("col.updated") }}</th><th>{{ t("col.content") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in data.pages %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.title }}</td>
+            <td>{% if r.is_flag %}<span class="badge ok">flag</span>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td class="nowrap">{{ r.updated_at }}</td>
+            <td><pre class="inline">{{ r.content[:500] }}</pre></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("user.noPages") }}</p>{% endif %}
+  {% with section="pp", page=page_page, pages=page_pages, total=data.page_total %}{% include "pagination_section.html" %}{% endwith %}
+
+  <h2>{{ t("user.agentMd") }}</h2>
+  <pre>{{ data.agent_md }}</pre>
+{% endblock %}
