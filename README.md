@@ -87,7 +87,8 @@
 
 | 题目名称 | 题目难度 | 题目仓库链接                | 出题人   |
 | -------- | -------- | --------------------------- | -------- |
-| lover    | Hard     | [Link](challenges/web/login) | 华南虎王 |
+| login    | Hard     | [Link](challenges/web/login) | 华南虎王 |
+
 
 ### 如何使用
 
