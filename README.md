@@ -96,6 +96,7 @@
 | 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
 | -------- | -------- | ------------ | ------ |
 | 账号绑定 | Easy | [Link](challenges/signin/binding-account)     | Luminoria |
+| 知识问答 | Easy | [Link](challenges/signin/test-your-knowledge/) | Kesazake |
 
 ### 如何使用
 
