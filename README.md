@@ -96,6 +96,7 @@
 | 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
 | -------- | -------- | ------------ | ------ |
 | 账号绑定 | Easy | [Link](challenges/signin/binding-account)     | Luminoria |
+| 签到 | Easy | [Link](challenges/signin/hello-adctf2026/) | Kesazake |
 
 ### 如何使用
 
