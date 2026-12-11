@@ -1,0 +1,15 @@
+# 依赖与缓存
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+
+# 本地产物（镜像里会重新构建）
+frontend/dist
+tmp/
+tmp_srv.log
+
+# 与运行无关
+.git
+docs/
+**/*.md

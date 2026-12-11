@@ -30,15 +30,17 @@
 
 ### AI
 
-| 题目名称         | 题目难度 | 题目仓库链接                    | 出题人    |
-| ---------------- | -------- | ------------------------------- | --------- |
-| 让我看看你的 MCP | Expert   | [Link](challenges/ai/mcp-tester) | Luminoria |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| 让我看看你的 MCP |  Expert  | [Link](challenges/ai/mcp-tester) | Luminoria |
+| Artificial Idiot | Normal | [Link](challenges/ai/artificial-idiot) | Luminoria |
+
 
 ### Crypto
 
-| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
-| -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
+| 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
+| ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| 音乐密码      | Normal   | [Link](challenges/crypto/music-password) | lyuhui115    |
 
 ### Forensics
 
@@ -61,11 +63,6 @@
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
 | 盒一位丶暗恋の物语 | Hard | [Link](challenges/osint/hyw) | xihale |
 
-### PPC
-
-| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
-| -------- | -------- | ------------ | ------ |
-|          |          | [Link](#)     |        |
 
 ### PWN
 
@@ -77,7 +74,8 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| Uni_Fibonacci | Hard | [Link](challenges/reverse/uni-fibonacci) | daydream |
+| Snake50000 | Hard | [Link](challenges/reverse/snake50000) | lyuhui115 |
+| Uni_Fibonacci | Hard | [Link](challenges/reverse/uni-fibonacci) | dayDReam-10 |
 | dev1ceProblem #1 | Normal | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
 | dev1ceProblem #2 | Master | [Link](challenges/reverse/dev1ce-problem) | Kawasakikidou |
 | LinuxPDF | Hard | [Link](challenges/reverse/linuxpdf) | dayDReam-10 |
@@ -88,7 +86,16 @@
 | 题目名称 | 题目难度 | 题目仓库链接                | 出题人   |
 | -------- | -------- | --------------------------- | -------- |
 | login    | Hard     | [Link](challenges/web/login) | 华南虎王 |
+| 雪峰老师，我还记得你 | Easy | [Link](challenges/web/still-memorized-xuefeng/) | 华闰闰闰 |
+| 天空岛的监测终端 | Expert | [Link](./challenges/web/hack-in-celestia) | Luminoria |
+| lover    | Normal   | [Link](challenges/web/lover) | 华南虎王 |
+| Coin Exchange | Master | [Link](challenges/web/CoinExchange) | Ron |
 
+### 签到
+
+| 题目名称 | 题目难度 | 题目仓库链接 | 出题人 |
+| -------- | -------- | ------------ | ------ |
+| 账号绑定 | Easy | [Link](challenges/signin/binding-account)     | Luminoria |
 
 ### 如何使用
 
