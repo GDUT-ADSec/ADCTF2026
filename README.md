@@ -97,6 +97,7 @@
 | -------- | -------- | ------------ | ------ |
 | 账号绑定 | Easy | [Link](challenges/signin/binding-account)     | Luminoria |
 | 知识问答 | Easy | [Link](challenges/signin/test-your-knowledge/) | Kesazake |
+| 签到 | Easy | [Link](challenges/signin/hello-adctf2026/) | Kesazake |
 
 ### 如何使用
 
