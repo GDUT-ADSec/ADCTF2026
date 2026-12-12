@@ -1,0 +1,69 @@
+name: playwithaichan
+
+services:
+  aichan:
+    build: .
+    init: true
+    ports:
+      # Five-digit ports only: 8080/8090/4096/3080/3000/9090/7890-7892 are taken
+      # on the reference host.  The container listens on 18080 too, so the app's
+      # internal ask/submit URLs stay correct.
+      # AICHAN_BIND_IP pins the host interface; default 0.0.0.0 covers the LAN
+      # too, set it to the LAN address (e.g. 192.168.101.4) to expose only there.
+      - "${AICHAN_BIND_IP:-0.0.0.0}:${AICHAN_HOST_PORT:-18080}:18080"
+    environment:
+      SESSION_ROOT: /srv/sessions
+      PORT: "18080"
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://opencode.ai/zen/go/v1}
+      AI_MODEL: ${AI_MODEL:-deepseek-v4.1-flash}
+      AI_SESSION_HEADER: ${AI_SESSION_HEADER:-x-opencode-session}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-45}
+      AIOS_DNS_FALLBACK: ${AIOS_DNS_FALLBACK:-8.8.8.8}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-4000}
+      AI_REASONING_EFFORT: ${AI_REASONING_EFFORT:-low}
+      AI_JSON_MODE: ${AI_JSON_MODE:-1}
+      AI_DELAY_MIN: ${AI_DELAY_MIN:-2.0}
+      AI_DELAY_MAX: ${AI_DELAY_MAX:-5.0}
+      CARRIER_CODECS: ${CARRIER_CODECS:-b64,xor}
+      # Platform-injected per-team flag (Ret2Shell environ() -> FLAG).
+      # Empty means "generate a random flag{AI0S_...} for every session".
+      AICHAN_FLAG: ${AICHAN_FLAG:-}
+      SESSION_TTL: ${SESSION_TTL:-1800}
+      MAX_SESSIONS: ${MAX_SESSIONS:-80}
+      TOKEN_TTL: ${TOKEN_TTL:-30}
+      ENTRY_LENGTH: ${ENTRY_LENGTH:-12}
+      CHALLENGE_EVERY: ${CHALLENGE_EVERY:-5}
+      START_BUDGET: ${START_BUDGET:-80}
+      BUDGET_REGEN_SECONDS: ${BUDGET_REGEN_SECONDS:-90}
+      BUDGET_REGEN_CAP: ${BUDGET_REGEN_CAP:-24}
+      MIN_AI_INTERVAL: ${MIN_AI_INTERVAL:-4.0}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /srv/sessions:size=256m,mode=0700,uid=10001,gid=10001
+      # perm X: append-only quarantine sink, writable at runtime
+      - /opt/aios/perm-x:size=8m,mode=0700,uid=10001,gid=10001
+      # per-session gateway exports live outside the workspace
+      - /opt/aios/spool:size=32m,mode=0700,uid=10001,gid=10001
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 768m
+    cpus: "1.0"
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18080/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
