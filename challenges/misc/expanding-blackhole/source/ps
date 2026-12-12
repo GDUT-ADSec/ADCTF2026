@@ -1,0 +1,18 @@
+#!/bin/bash
+parent=$PPID
+
+ttylink=$(readlink "/proc/$parent/fd/0" 2>>/dev/null)
+case "$ttylink" in
+    /dev/pts/*) tty="pts/${ttylink##*/}" ;;
+    /dev/tty*)  tty="${ttylink#/dev/}" ;;
+    *)          tty="?" ;;
+esac
+
+cmd=$(cat "/proc/$parent/comm" 2>>/dev/null)
+[ -n "$cmd" ] || cmd="bash"
+
+printf "%7s %-8s %8s %s\n" "PID" "TTY" "TIME" "CMD"
+printf "%7s %-8s %8s %s\n" "$parent" "$tty" "00:00:00" "$cmd"
+printf "%7s %-8s %8s %s\n" "$$"     "$tty" "00:00:00" "ps"
+
+exit 0

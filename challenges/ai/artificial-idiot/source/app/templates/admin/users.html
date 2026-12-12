@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t("users.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("users.title") }} <small class="muted">{{ total }}</small></h1>
+  <form class="filters" method="get">
+    <input class="input" name="q" value="{{ q }}" placeholder="{{ t('users.searchPlaceholder') }}" />
+    <button class="btn btn-tonal btn-sm" type="submit">{{ t("common.filter") }}</button>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('users') }}">{{ t("common.reset") }}</a>
+  </form>
+  {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.id") }}</th><th>{{ t("col.platformId") }}</th><th>{{ t("col.nickname") }}</th>
+        <th>{{ t("col.email") }}</th><th>{{ t("col.status") }}</th><th>{{ t("col.created") }}</th><th>{{ t("col.lastLogin") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><a href="{{ url_for('user_detail', uid=r.id) }}">{{ r.id }}</a></td>
+            <td>{{ r.platform_id }}</td>
+            <td>{{ r.nickname }}</td>
+            <td>{{ r.email }}</td>
+            <td>{% if r.status == 'active' %}<span class="badge ok">{{ t("common.active") }}</span>{% else %}<span class="badge bad">{{ t("common.banned") }}</span>{% endif %}</td>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td class="nowrap">{{ r.last_login_at or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("users.empty") }}</p>{% endif %}
+  {% include "pagination.html" %}
+{% endblock %}
