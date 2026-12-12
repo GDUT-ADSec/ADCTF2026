@@ -14,24 +14,24 @@ A runnable AI/Misc CTF challenge prototype: a fake AIOS terminal, a row-permuted
 
 ---
 
-## 构建说明
+## Build notes
 
-### 1. Docker 镜像构建
+### 1. Docker image build
 
-#### 构建环境
+#### Build environment
 
-- 操作系统内核及架构: `Windows 10.0.26200.0` (amd64)
-- 语言版本: `Python 3.11.18`
-- 包管理器及构建工具版本: `pip 24.0`, `Docker 29.1.3`
-- 基础镜像: `python:3.11-slim@sha256:db20d8506e2f15b6db39b40b6015ca46bae855dec6dd326d462cfe79ae972893`
+- OS kernel and architecture: `Windows 10.0.26200.0` (amd64)
+- Language version: `Python 3.11.18`
+- Package manager and build tools: `pip 24.0`, `Docker 29.1.3`
+- Base image: `python:3.11-slim@sha256:db20d8506e2f15b6db39b40b6015ca46bae855dec6dd326d462cfe79ae972893`
 
-#### 构建指令
+#### Build command
 
 ```bash
-docker build -t aichan:2026-11-04 .
+docker build -t aichan:2026-12-01 .
 ```
 
-构建产物 `aichan-2026-11-04.tar` 作为 Pull Request 附件上传，不纳入 Git 版本控制。Python 依赖已在 `requirements.txt` 中锁定为构建镜像时使用的精确版本。
+The build artifact `aichan-2026-12-01.tar` is uploaded as a Pull Request attachment and is not tracked by Git. Python dependencies are pinned in `requirements.txt` to the exact versions used to build the image.
 
 ---
 
