@@ -53,10 +53,13 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
-| fourler-trans | Hard | [Link](challenges/misc/fourler-trans) | Kawasakikidou |
+| f0ur1erTr@n5 | Hard | [Link](challenges/misc/fourler-trans) | Kawasakikidou |
 | 膨胀的黑洞 | Easy | [Link](challenges/misc/expanding-blackhole) | Luminoria |
 | Click the Circles Again | Hard | [Link](challenges/misc/click-the-circles-again) | Luminoria |
 | Refresh Shortcut | Easy | [Link](challenges/misc/refresh-shortcut) | Luminoria |
+| Automatic Cafe | Easy | [Link](challenges/misc/automatic-cafe) | Luminoria |
+| Tree | Hard | [Link](challenges/misc/tree) | lin |
+| DNSMaster | Master | [Link](challenges/misc/dnsmaster) | Luminoria |
 
 ### OSINT
 
