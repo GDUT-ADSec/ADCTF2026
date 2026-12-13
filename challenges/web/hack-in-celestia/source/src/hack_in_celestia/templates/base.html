@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1017" />
+    <title>{% block title %}{{ app_name }}{% endblock %} · CELESTIA</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0l6 6-6 6-6-6z' fill='%23d3bc8e'/%3E%3C/svg%3E" />
+  </head>
+  <body class="page-{% block page %}base{% endblock %}">
+    <div class="aurora" aria-hidden="true">
+      <span class="aurora__one"></span>
+      <span class="aurora__two"></span>
+      <span class="aurora__three"></span>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="/">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 1.5 30.5 16 16 30.5 1.5 16z" />
+          <path d="M16 7.5 24.5 16 16 24.5 7.5 16z" class="inner" />
+        </svg>
+        <span class="brand__text">
+          <strong>{{ app_name }}</strong>
+          <em>CELESTIA · OBSERVATION TERMINAL</em>
+        </span>
+      </a>
+
+      {% if user %}
+        <nav class="nav">
+          <a href="/" class="{{ 'is-active' if active == 'index' else '' }}">监测终端</a>
+          {% if is_admin %}<a href="/system" class="{{ 'is-active' if active == 'system' else '' }}">系统路由</a>{% endif %}
+        </nav>
+
+        <div class="userbar" id="userbar" data-uid="{{ user.uid }}">
+          <span class="userbar__meta">
+            <strong data-slot="ub-nickname">···</strong>
+            <em data-slot="ub-meta">···</em>
+          </span>
+          <a class="iconbtn" href="/logout" title="断开接入">⏻</a>
+        </div>
+      {% else %}
+        <div class="userbar userbar--ghost">
+          <em>UNREGISTERED SIGNAL</em>
+        </div>
+      {% endif %}
+    </header>
+
+    <main class="shell">
+      {% block content %}{% endblock %}
+    </main>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <script src="/static/js/app.js" defer></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

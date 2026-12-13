@@ -1,0 +1,56 @@
+{
+  "_comment": "出题人唯一真源：flag、三段密钥材料、程序逻辑通道常量、KDF 盐值。所有构建产物由本文件派生。",
+  "schema_version": 1,
+  "challenge": {
+    "name": "dev1ceProblem",
+    "trial_threshold": 3000,
+    "fps": 60
+  },
+  "flags": {
+    "flag1": "flag{alf7pv6evfvrj1sgyc63x2f2fv8j4c9f}",
+    "flag2": "flag{ta6mol4ttvlkk0dbu9evurkb4n0yv8f0}"
+  },
+  "_materials": {
+    "img_hex": "视觉通道 8 字节，16 位小写十六进制，写入 star.png 的 Alpha LSB",
+    "aud_hex": "听觉通道 8 字节，16 位小写十六进制，对应 boot.wav 的 16 个音调",
+    "logic_hex": "逻辑通道 8 字节，由 kMixSeed/kMixSalt 确定性推导，不写入本文件"
+  },
+  "materials": {
+    "img_hex": "b5a89d1106405845",
+    "aud_hex": "0518ad108b966e9e"
+  },
+  "logic_channel": {
+    "seed": "0x1BADB002",
+    "salts": [
+      "0x9E3779B9",
+      "0x85EBCA6B",
+      "0xC2B2AE35",
+      "0x27D4EB2F",
+      "0x165667B1",
+      "0x7FEB352D",
+      "0x846CA68B",
+      "0x2F356EE3"
+    ],
+    "byte_selector_shift": 16
+  },
+  "kdf": {
+    "prefix": "DEVICE/RESTORE/v1|",
+    "separator": "|",
+    "suffix": "|1993-10",
+    "hash": "sha256",
+    "hex_case": "lower"
+  },
+  "container": {
+    "magic": "CORE",
+    "cipher": "AES-256-GCM",
+    "nonce_len": 12,
+    "tag_len": 16,
+    "aad": "DEVICE/RESTORE/v1",
+    "payload": "zip-stored",
+    "entries": [
+      "terminal_backup.dat",
+      "incident_report.txt",
+      "flag.txt"
+    ]
+  }
+}

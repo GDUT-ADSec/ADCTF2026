@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t("dashboard.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("dashboard.heading") }}</h1>
+  <p class="muted">{{ t("dashboard.intro") }}</p>
+  <div class="cards">
+    <div class="card"><div class="k">{{ t("dashboard.card.users") }}</div><div class="v">{{ stats.users }}</div><div class="s">{{ t("dashboard.card.usersSub", n=stats.active_users) }}</div></div>
+    <div class="card"><div class="k">{{ t("dashboard.card.cases") }}</div><div class="v">{{ stats.cases }}</div><div class="s">{{ t("dashboard.card.casesSub", n=stats.open_cases) }}</div></div>
+    <div class="card"><div class="k">{{ t("dashboard.card.messages") }}</div><div class="v">{{ stats.messages }}</div><div class="s">{{ t("dashboard.card.messagesSub", n=stats.tool_calls) }}</div></div>
+    <div class="card"><div class="k">{{ t("dashboard.card.usage") }}</div><div class="v">{{ stats.usage_rows }}</div><div class="s">{{ t("dashboard.card.usageSub", cost=stats.spent_nano_usd|usd) }}</div></div>
+    <div class="card"><div class="k">{{ t("dashboard.card.turns") }}</div><div class="v">{{ stats.queued_turns }}</div><div class="s">{{ t("dashboard.card.turnsSub", n=stats.turns) }}</div></div>
+    <div class="card"><div class="k">{{ t("dashboard.card.audit") }}</div><div class="v">{{ stats.audit_events }}</div><div class="s">{{ t("dashboard.card.auditSub", n=stats.gate_attempts) }}</div></div>
+  </div>
+
+  <h2>{{ t("dashboard.recentAudit") }}</h2>
+  {% if recent_audit %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>{{ t("col.time") }}</th><th>{{ t("col.event") }}</th><th>{{ t("col.desc") }}</th><th>{{ t("col.user") }}</th><th>{{ t("col.ip") }}</th></tr></thead>
+      <tbody>
+        {% for r in recent_audit %}
+          <tr>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td class="nowrap"><span class="badge">{{ r|audit_title }}</span></td>
+            <td>{{ r|audit_text }}</td>
+            <td>{% if r.user_id %}<a href="{{ url_for('user_detail', uid=r.user_id) }}">{{ r.user_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td>{{ r.ip or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("dashboard.noAudit") }}</p>{% endif %}
+
+  <h2>{{ t("dashboard.recentGate") }}</h2>
+  {% if recent_gate %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>{{ t("col.time") }}</th><th>{{ t("col.ip") }}</th><th>{{ t("col.codeLen") }}</th><th>{{ t("col.resultShort") }}</th><th>{{ t("col.platformId") }}</th><th>{{ t("col.error") }}</th></tr></thead>
+      <tbody>
+        {% for r in recent_gate %}
+          <tr>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td>{{ r.ip or t("common.dash") }}</td>
+            <td>{{ r.code_len }}</td>
+            <td>{% if r.success %}<span class="badge ok">{{ t("common.ok") }}</span>{% else %}<span class="badge bad">{{ t("common.fail") }}</span>{% endif %}</td>
+            <td>{{ r.platform_id or t("common.dash") }}</td>
+            <td>{{ r.error or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("dashboard.noGate") }}</p>{% endif %}
+{% endblock %}
