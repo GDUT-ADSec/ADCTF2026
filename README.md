@@ -69,6 +69,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| bastion | Normal | [Link](challenges/pwn/bastion) | LAD |
 | plugin | Easy | [Link](challenges/pwn/plugin) | LAD |
 | badge | Easy | [Link](challenges/pwn/badge) | LAD |
 
