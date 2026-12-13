@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/gallery
+Disallow: /api/album
+Disallow: /api/trash
+Disallow: /api/teapot
+Disallow: /ws
