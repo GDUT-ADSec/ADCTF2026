@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}监测终端{% endblock %}
+{% block page %}index{% endblock %}
+{% import "_macros.html" as m %}
+
+{% block content %}
+<section class="stage">
+  <figure class="stage__art" aria-hidden="true">
+    <img src="/account/artwork" alt="" draggable="false" class="{{ '' if has_artwork else 'is-avatar' }}" />
+  </figure>
+
+  <div class="stage__panel" id="terminal-panel" data-uid="{{ user.uid }}">
+    <p class="eyebrow">{{ m.diamond() }} CELESTIA · PERSONAL ARCHIVE</p>
+    <h1 class="display" data-slot="nickname">···</h1>
+
+    <p class="stage__bio" data-slot="bio">
+      ···
+    </p>
+
+    <dl class="stage__facts" data-slot="facts">
+      <div class="fact"><dt>账号</dt><dd>···</dd></div>
+      <div class="fact"><dt>个体编号</dt><dd>···</dd></div>
+      <div class="fact"><dt>所在位置</dt><dd>···</dd></div>
+      <div class="fact"><dt>通讯地址</dt><dd>···</dd></div>
+      <div class="fact"><dt>权限等级</dt><dd>···</dd></div>
+    </dl>
+  </div>
+</section>
+
+{% if is_admin %}
+  <section class="admin-strip">
+    <a class="linkcard" href="/system">
+      <strong>系统路由</strong>
+      <span>在 /page 下挂载新页面</span>
+    </a>
+  </section>
+{% endif %}
+{% endblock %}
