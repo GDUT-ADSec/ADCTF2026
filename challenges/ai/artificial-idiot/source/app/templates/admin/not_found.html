@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ t("notFound.title") }}{% endblock %}
+{% block content %}
+  <div class="panel">
+    <p class="eyebrow">404</p>
+    <h1>{{ message }}</h1>
+    <p class="muted">{{ t("notFound.hint") }}</p>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('dashboard') }}">{{ t("notFound.back") }}</a>
+  </div>
+{% endblock %}
