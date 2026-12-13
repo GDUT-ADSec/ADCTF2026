@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t("messages.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("messages.title") }} <small class="muted">{{ total }}</small></h1>
+  <form class="filters" method="get">
+    <input class="input" name="q" value="{{ q }}" placeholder="{{ t('messages.searchPlaceholder') }}" />
+    <input class="input" name="case_id" value="{{ case_id }}" placeholder="{{ t('col.caseId') }}" />
+    <input class="input" name="user_id" value="{{ user_id }}" placeholder="{{ t('col.userId') }}" />
+    <button class="btn btn-tonal btn-sm" type="submit">{{ t("common.filter") }}</button>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('messages') }}">{{ t("common.reset") }}</a>
+  </form>
+  {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>{{ t("col.time") }}</th><th>{{ t("col.user") }}</th><th>{{ t("col.case") }}</th><th>{{ t("col.role") }}</th><th class="col-wide">{{ t("col.content") }}</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td>{% if r.user_id %}<a href="{{ url_for('user_detail', uid=r.user_id) }}">{{ r.user_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td>{% if r.case_id %}<a href="{{ url_for('case_detail', case_id=r.case_id) }}">{{ r.case_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td><span class="badge">{{ r.role }}</span></td>
+            <td class="col-wide"><div class="msg-body">{{ r.content }}</div>{% if r.reasoning %}<details class="think"><summary>{{ t("col.reasoning") }}</summary><div class="msg-body">{{ r.reasoning }}</div></details>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("messages.empty") }}</p>{% endif %}
+  {% include "pagination.html" %}
+{% endblock %}

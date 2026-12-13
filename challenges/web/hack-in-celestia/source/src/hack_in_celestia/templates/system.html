@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}系统路由{% endblock %}
+{% block page %}system{% endblock %}
+{% import "_macros.html" as m %}
+
+{% block content %}
+<section class="section-head section-head--onart">
+  <div>
+    <p class="eyebrow">{{ m.diamond() }} SYSTEM ROUTES · /page/*</p>
+    <h1 class="display">系统路由</h1>
+    <p class="section-head__lede">在 <code>/page</code> 下挂载新的功能页面</p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="/"><span>返回终端</span></a>
+</section>
+
+<div class="columns columns--system">
+  <section class="panel">
+    <header class="panel__head">
+      <h2>挂载新页面</h2>
+      <p>PAGE MOUNT</p>
+    </header>
+
+    <form class="form" id="page-form">
+      <div class="form__row">
+        <label class="field">
+          <span class="field__label">路径标识</span>
+          <input class="input" name="slug" placeholder="" required />
+        </label>
+        <label class="field">
+          <span class="field__label">页面标题</span>
+          <input class="input" name="title" placeholder="" required />
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label">页面正文</span>
+        <textarea class="input textarea" name="body" rows="9"></textarea>
+      </label>
+
+      <button class="btn btn--primary" type="submit"><span>挂载页面</span></button>
+    </form>
+
+    <p class="panel__note">由于终端长期缺少人员维护，部分功能暂不可用。</p>
+  </section>
+
+  <section class="panel">
+    <header class="panel__head">
+      <h2>已挂载页面</h2>
+      <p>{{ pages | length }} 个</p>
+    </header>
+    {% if pages %}
+      <ul class="pagelist" id="pagelist">
+        {% for p in pages %}
+          <li class="pagelist__row">
+            <div>
+              <a href="/page/{{ p.slug }}"><strong>{{ p.title }}</strong></a>
+              <em>/page/{{ p.slug }} · {{ p.updated_at }}</em>
+            </div>
+            <div class="pagelist__actions">
+              <button class="iconbtn iconbtn--edit" type="button" data-edit="{{ p.slug }}" title="载入编辑">✎</button>
+              <button class="iconbtn iconbtn--danger" type="button" data-delete="{{ p.slug }}" title="卸载">×</button>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel__note">本轮尚未挂载任何页面。</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/admin.js" defer></script>
+{% endblock %}

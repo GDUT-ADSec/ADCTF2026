@@ -4,3 +4,4 @@ __pycache__
 source/frontend/node_modules
 source/.npm-cache
 .tmp*
+*.DS_Store
