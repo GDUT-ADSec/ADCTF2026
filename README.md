@@ -69,6 +69,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| ghost | Expert | [Link](challenges/pwn/ghost) | LAD |
 | draft | Hard | [Link](challenges/pwn/draft) | LAD |
 | banner | Normal | [Link](challenges/pwn/banner) | LAD |
 | bastion | Normal | [Link](challenges/pwn/bastion) | LAD |
