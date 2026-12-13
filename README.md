@@ -95,7 +95,8 @@
 | 雪峰老师，我还记得你 | Easy | [Link](challenges/web/still-memorized-xuefeng/) | 华闰闰闰 |
 | 天空岛的监测终端 | Expert | [Link](./challenges/web/hack-in-celestia) | Luminoria |
 | lover    | Normal   | [Link](challenges/web/lover) | 华南虎王 |
-| Coin Exchange | Master | [Link](challenges/web/CoinExchange) | Ron |
+| Coin Exchange | Master | [Link](challenges/web/coin-exchange) | Ron |
+| safe_php | Normal | [Link](challenge/web/safe-php) | 华南虎王 |
 
 ### 签到
 
