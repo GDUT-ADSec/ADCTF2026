@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.tmp-audio/
+build/
+dist/
+source/vendor/

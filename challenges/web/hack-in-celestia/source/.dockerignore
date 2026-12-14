@@ -1,0 +1,6 @@
+.venv
+.build
+__pycache__
+*.pyc
+.git
+data/art-sources.json
