@@ -41,6 +41,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| ecc-rsa | Easy | [Link](challenges/crypto/ecc-rsa) | Stellars |
 | wiener | Expert | [Link](challenges/crypto/wiener) | Stellars |
 | related | Easy | [Link](challenges/crypto/related) | Stellars |
 | rabin |  Normal  | [Link](challenges/crypto/rabin) | Stellars |
