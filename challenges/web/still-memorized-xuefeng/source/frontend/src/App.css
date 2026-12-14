@@ -1,0 +1,11 @@
+/*
+ * 全局壳样式。
+ * 页面自身的样式都在 `pages/ChallengePage.css` 里，这里只负责 #root 容器。
+ */
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}

@@ -1,0 +1,107 @@
+//! * aichan-uuid.rx
+//! Ai-Chan.aic dynamic flag checker — UUID mode.
+//!
+//! Based on the platform preset `dynamic-uuid.rx`; only the constants and the
+//! uppercase handling are changed.  Flag shape:
+//!
+//!   flag{78042847-b1ba-1a9a-5fb8-6f97608b8623}
+//!
+//! The team id is hidden inside the UUID, so `check` must decode instead of
+//! comparing strings, and `environ()` returns a *different* UUID on every
+//! call while every earlier one stays valid.
+
+use ret2api::audit;
+use ret2api::utils;
+
+/// whether the flag uuid contains hyphen (`-`)
+const WITH_HYPHEN = true;
+/// accept uppercase submissions by lowercasing before decode
+const CASE_INSENSITIVE = true;
+/// the key to initialize the flag encryptor (change per competition!)
+const ENCRYPT_KEY = "BW9tQihsx998eCiezNkpDBFdRx8HJVFS";
+/// the flag prefix, the game name for example, `flag` means the flag will be `flag{...}`
+const PREFIX = "flag";
+/// the flag hash key, used to generate the uuid content (change per competition!)
+const HASH_KEY = "mRZaKpdR8VGpISTXi6PRtzzdSoAtsOBDmL4VDASgLSYyHZ7P";
+/// model API key injected into the challenge container instead of being baked
+/// into the image.  Leave it empty in the repository and fill it in the copy you
+/// upload to the platform (scripts/make_checker.py does that from .env).
+const OPENAI_API_KEY = "";
+
+/// Check flag submitted by user.
+///
+/// * bucket: the challenge `ret2api::bucket::Bucket` object
+/// * user: { id: number, account: string, institute_id: number }
+/// * team: { id: Option<number>, name: Option<string>, institute_id: Option<number> }
+/// * submission: { id: number, user_id: number, team_id: Option<number>, challenge_id: number, content: string }
+///
+/// Returns: Result<(bool, string, Option<{peer_team: i64, reason: string}>), any>
+/// means (correct, msg, audit: { peer_team, reason }), when audit is not None, the team will be treated as cheated,
+/// and the platform will publish a event to administrators.
+///
+/// The audit message will be validate again in the platform, so don't worry about false positives.
+pub async fn check(bucket, user, team, submission) {
+  let flag = utils::Flag::parse(submission.content)?;
+  if flag.prefix() != PREFIX {
+    return Ok((false, `Wrong format! flag should be ${PREFIX}{...}`, None))
+  }
+
+  let content = if CASE_INSENSITIVE {
+    flag.content().to_lowercase()
+  } else {
+    flag.content()
+  };
+
+  let enc_id = if let Some(id) = team.id {
+    id
+  } else {
+    user.id
+  };
+
+  // extract peer_team id
+  let res = audit::decode_uuid(HASH_KEY, ENCRYPT_KEY, content, WITH_HYPHEN);
+  let dec_id = match res {
+    Ok(id) => id,
+    // error handling
+    Err(_) => return Ok((false, "Incorrect!", None))
+  };
+  // the flag is correct, with steganographic data matched
+  if dec_id == enc_id {
+    return Ok((true, "Correct!", None));
+  }
+  // the flag is wrong, let's see whether the team has cheated
+  if let Some(id) = team.id {
+    if dec_id != id {
+      return Ok((false, "Incorrect!", Some(#{
+        peer_team: dec_id,
+        reason: `team ${id}:'${team.name.unwrap_or("unknown")}' may cheated with team ${dec_id}`
+      })));
+    }
+  }
+
+  Ok((false, "Incorrect!", None))
+}
+
+/// Provides the environment variables when user starts the challenge container.
+///
+/// NOTE: the flag content generation has random data injected every time you
+/// call `audit::encode_uuid`. The examiners only validate the stegano data in
+/// the flag content.
+///
+/// * bucket: the challenge `ret2api::bucket::Bucket` object
+/// * user: { id: number, account: string, institute_id: number }
+/// * team: { id: Option<number>, name: Option<string>, institute_id: Option<number> }
+///
+/// Returns: Result<#{ [key: string]: string }, any>
+pub async fn environ(bucket, user, team) {
+  let enc_id = if let Some(id) = team.id {
+    id
+  } else {
+    user.id
+  };
+  let content = audit::encode_uuid(HASH_KEY, ENCRYPT_KEY, enc_id, WITH_HYPHEN);
+  Ok(#{
+    FLAG: utils::Flag::new().with_prefix(PREFIX).with_content(content).to_string(),
+    OPENAI_API_KEY: OPENAI_API_KEY,
+  })
+}

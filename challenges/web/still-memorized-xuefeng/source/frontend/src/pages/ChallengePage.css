@@ -1,0 +1,664 @@
+/* 页面样式：纯布局 + 基础描边，不使用任何动画 / 过渡 / 位移效果。 */
+
+.page {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 28px 0;
+  text-align: left;
+
+  @media (max-width: 1024px) {
+    padding: 24px 16px 0;
+  }
+}
+
+/* ---------- 顶部 ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero__eyebrow {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+  color: var(--text-h);
+
+  @media (max-width: 1024px) {
+    font-size: 26px;
+  }
+}
+
+.hero__desc {
+  margin: 0;
+  max-width: 62ch;
+  line-height: 1.7;
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.badge {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-h);
+}
+
+.badge--error {
+  border-color: #e5484d;
+  color: #e5484d;
+}
+
+/* ---------- 主体两栏 ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+
+  @media (max-width: 1180px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card,
+.panel {
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card__head h2,
+.panel__head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-h);
+}
+
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- 按钮（仅静态样式） ---------- */
+
+.btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 11px;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn--ghost {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 18 格清单 ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  position: relative;
+  /* 图片绝对定位铺满，文字用 flex 压在底部 */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 132px;
+  padding: 10px 12px;
+  border: 2px solid var(--border); /* 边界线粗细 */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 每个 cell 的配图：序号 n 用第 n 张，绝对定位铺满整个 cell。
+   已触发显示原图；未触发加 .cell__img--blur 模糊。 */
+.cell__img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 未触发：图片模糊，避免提前看到内容。
+   scale 稍微放大，抵消 blur 在边缘产生的透明描边。 */
+.cell__img--blur {
+  filter: blur(6px);
+  transform: scale(1.08);
+}
+
+/* 压暗遮罩：图片铺满后文字直接压在上面，加一层渐变保证可读 */
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.687) 0%,
+    rgba(0, 0, 0, 0.511) 40%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 已触发：只换描边色，不做任何动效 */
+.cell--lit {
+  border-color: var(--accent-border);
+}
+
+/* 文字统一压在遮罩之上（z-index 高于 .cell::after） */
+.cell__seq,
+.cell__code,
+.cell__name,
+.cell__state {
+  position: relative;
+  z-index: 2;
+}
+
+.cell__seq {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.cell__code {
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.cell--lit .cell__code {
+  color: #c084fc;
+}
+
+.cell__name {
+  min-height: 30px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.cell__state {
+  margin-top: 4px;
+  align-self: flex-start;
+  padding: 0 6px;
+  font-size: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.cell--lit .cell__state {
+  border-color: rgba(192, 132, 252, 0.75);
+  color: #e9d5ff;
+}
+
+/* 悬停/聚焦联动：仅换描边色，无过渡 */
+.cell--active {
+  border-color: var(--accent-border);
+}
+
+/* 已触发的 cell 可点击放大图片 */
+.cell--clickable {
+  cursor: zoom-in;
+}
+
+/* 未触发的 cell：点击抖动一下，表示尚未解锁。
+   只用位移表现，不加文字提示。 */
+.cell--shake {
+  animation: cell-shake 0.4s ease-in-out;
+}
+
+@keyframes cell-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-6px);
+  }
+  30% {
+    transform: translateX(6px);
+  }
+  45% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+/* 尊重系统的「减少动态效果」偏好：改为短暂描边闪烁，不做位移 */
+@media (prefers-reduced-motion: reduce) {
+  .cell--shake {
+    animation: cell-shake-reduced 0.4s ease-in-out;
+  }
+
+  @keyframes cell-shake-reduced {
+    0%,
+    100% {
+      border-color: var(--border);
+    }
+    50% {
+      border-color: var(--accent-border);
+    }
+  }
+}
+
+.cell--clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 放大查看弹窗 ---------- */
+
+/* bootstrap 的 .modal-content 默认是直角/带边，这里贴合页面圆角风格 */
+.modal-content {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-size: 15px;
+  font-family: var(--mono);
+  color: var(--text-h);
+}
+
+/* 弹窗内的图片：等比缩放，不裁切，最大不超过视口高度 */
+.modal-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  object-fit: contain;
+  background: #000;
+}
+
+/* ---------- 进度面板 ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel__time {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.meta__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta__row dt {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.meta__row dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-h);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.progress__count {
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  background: var(--accent);
+}
+
+.panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.panel__section h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.empty,
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+/* 已触发状态码 chips */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  color: var(--text-h);
+  background: transparent;
+  cursor: pointer;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chip--active {
+  border-color: var(--accent);
+}
+
+.chip__name {
+  max-width: 15ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* 碎片列表 */
+
+.fragments {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.fragments__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+
+.fragments__seq {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.fragments__code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-h);
+  background: none;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* ---------- 页脚 ---------- */
+
+.page__foot {
+  margin-top: auto;
+  padding: 14px 0 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.page__foot p {
+  margin: 0;
+}
+
+/* ---------- 我的相册（上传） ---------- */
+
+.gallery {
+  margin-top: 18px;
+}
+
+.gallery__meta {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.gallery__msg {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.gallery__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.gallery__thumb {
+  flex: none;
+  padding: 0;
+  width: 64px;
+  height: 64px;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--code-bg);
+  cursor: pointer;
+}
+
+.gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.gallery__seq {
+  flex: none;
+  color: var(--accent);
+}
+
+.gallery__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-h);
+}
+
+.gallery__size {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.gallery__delete {
+  flex: none;
+  font-size: 11px;
+  padding: 3px 9px;
+}
+
+/* 上传图片对应的额外格子：只换描边色，不影响 18 个状态码格子的样式 */
+.cell--upload {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.cell--upload .cell__seq {
+  color: rgba(52, 211, 153, 0.9);
+}
+
+/* 仅屏幕阅读器可见 */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+
+
+
+
+

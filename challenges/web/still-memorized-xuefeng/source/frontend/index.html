@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>雪峰老师，我还记得你 · HTTP 状态码收集挑战</title>
+    <script>
+      // Bootstrap 5.3 的深色皮肤只认 [data-bs-theme]，不会自己跟随系统。
+      // 放在 <head> 里同步执行，避免首帧闪一下浅色。
+      (function () {
+        var media = window.matchMedia('(prefers-color-scheme: dark)')
+        var apply = function () {
+          document.documentElement.setAttribute('data-bs-theme', media.matches ? 'dark' : 'light')
+        }
+        apply()
+        if (media.addEventListener) media.addEventListener('change', apply)
+        else media.addListener(apply) // Safari 13 及更早版本
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

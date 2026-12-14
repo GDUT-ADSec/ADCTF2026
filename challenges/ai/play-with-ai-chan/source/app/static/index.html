@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIOS // Ai-Chan.aic</title>
+  <link rel="stylesheet" href="/static/vendor/xterm.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Verification-only load barrier; route returns 404 unless VERIFY_DELAY=1. -->
+<img id="verify-gate" src="/__verify_delay.png" alt="" style="display:none">
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="glyph">◈</span> AIOS <small>4.1 LTS</small></div>
+    <div class="crumbs">rkk lab / node-07 / <span class="accent">Ai-Chan.aic</span></div>
+    <div class="statusline">
+      <span id="conn-dot" class="dot"></span>
+      <span id="conn-text">link...</span>
+      <span id="sid-text" class="dim"></span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel terminal-panel">
+      <div class="panel-head">
+        <span>TTY0 / restricted shell</span>
+        <span id="tty-state">handshake</span>
+      </div>
+      <div id="terminal" class="terminal"></div>
+      <pre id="fallback" class="fallback" hidden></pre>
+      <div class="panel-foot"><span id="clock">----</span></div>
+    </section>
+
+    <aside class="panel side-panel">
+      <div class="panel-head">
+        <span>NEURAL HANDSHAKE</span>
+        <span id="trust-badge" class="badge">trust 90</span>
+      </div>
+
+      <div class="avatar-stage">
+        <div class="avatar-frame" id="avatar-frame">
+          <img id="avatar" class="avatar" src="/static/avatars/idle.webp" alt="Ai-Chan.aic">
+        </div>
+        <div class="avatar-tag" id="avatar-tag">AI-CHAN.AIC / IDLE</div>
+      </div>
+
+      <div class="handshake">
+        <div class="label" id="handshake-label">TYPE THE PHRASE</div>
+        <div id="phrase" class="phrase">............</div>
+        <div class="bar"><i id="progress"></i></div>
+        <div id="gate-msg" class="gate-msg">AIOS 要求完成一次认知握手。</div>
+      </div>
+
+      <div class="keyboard-wrap">
+        <div id="keyboard" class="keyboard" aria-label="virtual keyboard"></div>
+        <div class="kb-tools">
+          <button id="paste-btn" class="ghost-btn" type="button">粘贴 / PASTE</button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div><span>BUDGET</span><b id="budget">80</b></div>
+        <div><span>AI CALLS</span><b id="ai-count">0</b></div>
+        <div><span>NEXT TAP</span><b id="challenge-in">5</b></div>
+      </div>
+
+      <div class="hintbox">
+        <p class="warn-line">AIOS Self-Diagnosis System WARNING</p>
+        <p>The diagnosis of Ai-Chan.aic may be contaminated. Be CAREFUL with all her output.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>&copy; 2026 Kawasaki Kidou. All Rights Reserved.</footer>
+</div>
+
+<div id="overlay" class="overlay">
+  <div class="overlay-card">
+    <div class="overlay-kicker">AIOS SECURITY</div>
+    <h1 id="overlay-title">NEURAL HANDSHAKE</h1>
+    <p id="overlay-text">键入屏幕上的短语。输入会被逐键校验。</p>
+    <div id="overlay-phrase" class="overlay-phrase"></div>
+    <div class="overlay-progress"><i id="overlay-bar"></i></div>
+    <button id="overlay-btn" class="ghost-btn" type="button">REQUEST NEW PHRASE</button>
+    
+  </div>
+</div>
+
+<script src="/static/vendor/xterm.js"></script>
+<script src="/static/vendor/addon-fit.js"></script>
+<script src="app.js"></script>
+<!-- Verification-only second load barrier; 404 unless VERIFY_DELAY=1. -->
+<link rel="stylesheet" href="/__verify_delay.css">
+</body>
+</html>

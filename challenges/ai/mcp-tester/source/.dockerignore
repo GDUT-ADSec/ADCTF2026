@@ -1,0 +1,10 @@
+mcp-tester.tar
+frontend/node_modules
+frontend/package-lock.json
+.npm-cache
+.venv
+__pycache__
+**/*.pyc
+**/.DS_Store
+*.tar
+*.tar.gz

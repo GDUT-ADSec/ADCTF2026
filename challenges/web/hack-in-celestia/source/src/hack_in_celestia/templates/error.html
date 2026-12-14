@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page %}error{% endblock %}
+
+{% block content %}
+<section class="errorpage">
+  <p class="errorpage__code">{{ code }}</p>
+  <h1 class="display">{{ title }}</h1>
+  <p class="errorpage__msg">{{ message }}</p>
+  <a class="btn btn--primary" href="/"><span>返回终端</span></a>
+</section>
+{% endblock %}
