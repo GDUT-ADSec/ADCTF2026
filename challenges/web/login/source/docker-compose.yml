@@ -1,0 +1,17 @@
+services:
+  challenge:
+    build: ./src
+    ports:
+      - "6543:80"
+
+  verifier:
+    build: ./verifier
+    environment:
+      TARGET_BASE: "http://challenge"
+      FLAG: "flag{sso_reflected_xss}"
+      # 要求弹窗显示的内容（alert 的参数必须等于该值）
+      ALERT_CONTENT: "ADCTF2026"
+    ports:
+      - "5000:5000"
+    depends_on:
+      - challenge
