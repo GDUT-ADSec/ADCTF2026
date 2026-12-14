@@ -41,6 +41,7 @@
 
 | 题目名称      | 题目难度 | 题目仓库链接                                                | 出题人       |
 | ------------- | -------- | ----------------------------------------------------------- | ------------ |
+| related | Easy | [Link](challenges/crypto/related) | Stellars |
 | rabin |  Normal  | [Link](challenges/crypto/rabin) | Stellars |
 | 音乐密码      | Normal   | [Link](challenges/crypto/music-password) | lyuhui115    |
 
