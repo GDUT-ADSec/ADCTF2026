@@ -1,0 +1,7 @@
+[2026-11-04T02:31:12Z] audit: weight write channel opened by 10.42.7.19 (session 0f21)
+[2026-11-04T02:31:12Z] audit: quarantine X created (write-only); append policy applied
+[2026-11-04T02:31:12Z] audit: 1 of 2 write bursts rolled back (10.42.7.31, maintenance host)
+[2026-11-04T02:32:40Z] audit: del perm-x/quarantine.bin rejected (append-only policy)
+[2026-11-04T02:48:41Z] kernel: uid 0 (root) session terminated; account removed
+[2026-11-04T02:49:03Z] integrity: weights mismatch - 2 regions unverified
+[2026-11-04T02:49:03Z] ai: Ai-Chan.aic link restored in restricted mode

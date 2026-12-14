@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t("turns.title") }}{% endblock %}
+{% block content %}
+  <h1>{{ t("turns.title") }} <small class="muted">{{ total }}</small></h1>
+  <form class="filters" method="get">
+    <select class="input" name="status">
+      <option value="" {{ 'selected' if not status else '' }}>{{ t("common.allStatus") }}</option>
+      {% for s in ['queued', 'running', 'done', 'failed'] %}
+        <option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-tonal btn-sm" type="submit">{{ t("common.filter") }}</button>
+    <a class="btn btn-outlined btn-sm" href="{{ url_for('turns') }}">{{ t("common.reset") }}</a>
+  </form>
+  {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>{{ t("col.id") }}</th><th>{{ t("col.user") }}</th><th>{{ t("col.case") }}</th><th>{{ t("col.status") }}</th>
+        <th>{{ t("col.attempts") }}</th><th>{{ t("col.created") }}</th><th>{{ t("col.started") }}</th>
+        <th>{{ t("col.finished") }}</th><th>{{ t("col.nextAttempt") }}</th><th>{{ t("col.error") }}</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="mono">{{ r.id }}</td>
+            <td>{% if r.user_id %}<a href="{{ url_for('user_detail', uid=r.user_id) }}">{{ r.user_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td>{% if r.case_id %}<a href="{{ url_for('case_detail', case_id=r.case_id) }}">{{ r.case_id }}</a>{% else %}{{ t("common.dash") }}{% endif %}</td>
+            <td><span class="badge">{{ r.status }}</span></td>
+            <td>{{ r.attempts }}</td>
+            <td class="nowrap">{{ r.created_at }}</td>
+            <td class="nowrap">{{ r.started_at or t("common.dash") }}</td>
+            <td class="nowrap">{{ r.finished_at or t("common.dash") }}</td>
+            <td class="nowrap">{{ r.next_attempt_at or t("common.dash") }}</td>
+            <td>{{ r.error or t("common.dash") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="muted">{{ t("turns.empty") }}</p>{% endif %}
+  {% include "pagination.html" %}
+{% endblock %}

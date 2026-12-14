@@ -1,0 +1,39 @@
+services:
+  artificial-idiot:
+    build:
+      context: .
+      args:
+        # Optional PyPI mirror for slow/blocked networks.
+        UV_INDEX_URL: ${UV_INDEX_URL:-}
+    ports:
+      - "8000:8000"
+      # The admin backend is mapped to host loopback only. It is also protected
+      # by ADMIN_TOKEN; the player frontend never exposes /admin.
+      - "127.0.0.1:8081:8081"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
+      ADMIN_SECRET: ${ADMIN_SECRET:-}
+      IDENTITY_SERVER: ${IDENTITY_SERVER:?set IDENTITY_SERVER in .env}
+      LLM_BASE_URL: ${LLM_BASE_URL:?set LLM_BASE_URL in .env}
+      LLM_API_KEY: ${LLM_API_KEY:?set LLM_API_KEY in .env}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-v4.1-flash}
+      ASSET_VERSION: ${ASSET_VERSION:-}
+      FLAG: ${FLAG:?set FLAG in .env}
+      LEET_KEY: ${LEET_KEY:-H3llo4DCTf2o26}
+      USER_BUDGET_NANO_USD: ${USER_BUDGET_NANO_USD:-5000000000}
+      DATA_DIR: /data
+      PORT: "8000"
+      ADMIN_PORT: "8081"
+      ADMIN_BIND: 0.0.0.0
+      START_WORKER: "1"
+      START_ADMIN: "1"
+      LLM_MAX_ITERATIONS: ${LLM_MAX_ITERATIONS:-50}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-1024}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-180}
+      AGENT_MAX_RETRIES: ${AGENT_MAX_RETRIES:-3}
+      LLM_RATE_PER_SEC: ${LLM_RATE_PER_SEC:-0.5}
+      LLM_BURST: ${LLM_BURST:-3}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

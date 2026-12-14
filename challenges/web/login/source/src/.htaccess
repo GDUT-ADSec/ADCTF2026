@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# 不重写真实存在的文件与目录
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# 其余路径统一交给 index.php 路由
+RewriteRule ^ index.php [L]
