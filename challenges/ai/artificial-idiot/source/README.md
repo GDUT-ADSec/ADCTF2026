@@ -1,16 +1,40 @@
-# Artificial Idiot (人工智障)
+# Artificial Idiot
 
-在 AI 发展如此迅猛的今天，LLM 已经进入了客服岗位
+本题直接使用 Docker 构建即可
 
-而你，我的朋友，你遭到了来自厂商的封号，而他们的客服，只会从特定的知识库里按照特定的话术去回复你
+```bash
+docker buildx build --platform linux/amd64 -t artificial-idiot .
+```
 
-你能够成功恢复你的账号吗？
+运行时，需要占用两个端口，且需要配置的变量有点多，可以通过如下的命令快速启用
 
-> 说明：每位选手只有 5$ 的虚拟大模型额度，比赛过程全程所有有关大模型的题目共享此额度。使用的模型为 DeepSeek V4.1 Flash（deepseek-v4.1-flash），额度按 OpenDesign 公开价表折算，详情以平台说明为准。
->
-> 为了模拟真实客服，客服工单会进入排队；空闲时通常几秒内开始回复，高峰期页面会显示「客服正在输入」或排队位置。
->
-> 请先获取自己的临时用户识别码（右上角头像，然后点「临时用户识别码」获取），打开容器后在门禁会要求输入自己的临时用户识别码，输入完毕后，请检查右上角的身份信息与自己的是否相符，若不相符请联系管理员，未联系管理员使用错误的身份获取到 flag 将按照作弊处理。
+```bash
+docker run -d \
+    --name artificial-idiot \
+    -p 8088:8000 \
+    -p 8089:8081 \
+    -e SECRET_KEY="$(openssl rand -hex 32)" \
+    -e ADMIN_TOKEN="<ANY_TOKEN_HERE>" \
+    -e ADMIN_SECRET="$(openssl rand -hex 32)" \
+    -e IDENTITY_SERVER="https://ctf.xeed.ink" \
+    -e LLM_BASE_URL="<BASE_URL_HERE>" \
+    -e LLM_API_KEY="<LLM_KEY_HERE>" \
+    -e LLM_MODEL="<MODEL_HERE_PLEASE_USE_DEEPSEEK_V4.1_FLASH>" \
+    -e FLAG="flag{TEST_FLAG_ONLY_CONTACT_ADMIN}" \
+    -e LEET_KEY="<ANY_KEY_HERE>" \
+    -e USER_BUDGET_NANO_USD=5000000000 \
+    -e ASSET_VERSION=1 \
+    -e START_WORKER=1 \
+    -e START_ADMIN=1 \
+    -e ADMIN_PORT=8081 \
+    -e ADMIN_BIND=0.0.0.0 \
+    -e PORT=8000 \
+    -e HOST=0.0.0.0 \
+    -e DATA_DIR=/data \
+    -e LLM_MAX_TOKENS=128000 \
+    -e LLM_TIMEOUT=300 \
+    -v "$(pwd)/data:/data" \
+    artificial-idiot
+```
 
-> 出题人: Luminoria
-
+此处的 8088 端口为选手端，8089 端口为管理端
